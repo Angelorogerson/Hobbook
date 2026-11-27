@@ -76,6 +76,11 @@ export function PrivacyPage() {
         <li>Wenn du Push aktivierst: die technische Push-Adresse deines Browsers (keine Telefonnummer).</li>
         <li>Ob und wann du deine E-Mail-Adresse bestätigt hast.</li>
         <li>
+          Wenn du einem Stammspiel über den Einladungslink nur mit Name und E-Mail-Adresse beitrittst, legen wir damit
+          ein Konto ohne Passwort für dich an. Stadt und Sportart übernehmen wir vom Stammspiel; du kannst beides im
+          Profil ändern.
+        </li>
+        <li>
           Fragen und Infos, die du unter einem Event schreibst. Sie sind mit deinem Namen als „Vorname N.“ für alle
           sichtbar, die das Event öffnen können. Du kannst sie jederzeit löschen.
         </li>
@@ -96,7 +101,8 @@ export function PrivacyPage() {
       <p>
         Außerdem schreiben wir dir, wenn du es auslöst oder eingestellt hast: den Link zum Bestätigen deiner
         E-Mail-Adresse nach der Registrierung, den Link zum Zurücksetzen deines Passworts (60 Minuten gültig; gespeichert
-        wird nur ein Prüfwert, nicht der Link), Nachrichten von Organisator:innen an alle, die bei einem Event dabei
+        wird nur ein Prüfwert, nicht der Link), einen Anmelde-Link, wenn du dich ohne Passwort anmeldest (20 Minuten
+        gültig, nur einmal nutzbar), Nachrichten von Organisator:innen an alle, die bei einem Event dabei
         sind, und Hinweise zu deinen Such-Alarmen.
       </p>
       <h2>Kalender-Abo</h2>

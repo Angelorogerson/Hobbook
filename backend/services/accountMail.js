@@ -53,3 +53,22 @@ export function sendVerifyMail(user, token) {
   });
   return sendMail({ to: user.email, toName: user.name, subject: 'Hobbook: Bitte bestätige deine E-Mail-Adresse', html, text });
 }
+
+/**
+ * Sign-in link (20 minutes, one use). `next` is an app path to continue at.
+ * @returns {Promise<'sent'|'failed'|'skipped'>} never throws
+ */
+export function sendLoginLinkMail(user, token, next = '') {
+  const title = 'Dein Anmelde-Link';
+  const href = `${appUrl()}/anmelden/${token}${next ? `?weiter=${encodeURIComponent(next)}` : ''}`;
+  const { html, text } = renderEmail({
+    title,
+    lines: [
+      hello(user),
+      'mit diesem Link meldest du dich bei Hobbook an, ganz ohne Passwort. Er gilt 20 Minuten und funktioniert nur einmal.',
+      'Du hast keinen Link angefordert? Dann musst du nichts tun.',
+    ],
+    buttons: [{ label: 'Jetzt anmelden', href, primary: true }],
+  });
+  return sendMail({ to: user.email, toName: user.name, subject: 'Hobbook: Dein Anmelde-Link', html, text });
+}

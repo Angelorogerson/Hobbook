@@ -40,6 +40,7 @@ import {
 import type { SportEvent } from '@/api/eventApi'
 import { apiError } from '@/api/axiosInstance'
 import { useAuthContext } from '@/store/AuthContext'
+import QuickJoin from '@/components/series/QuickJoin'
 import AnswerCard, { decisionLabel } from '@/components/series/AnswerCard'
 import LoadingSpinner from '@/components/common/LoadingSpinner'
 import ConfirmDialog from '@/components/common/ConfirmDialog'
@@ -242,14 +243,26 @@ export default function GroupPage() {
             <h2>Spielst du mit?</h2>
             <p>Werde Mitglied: Du bekommst jede Woche eine kurze Frage und antwortest mit einem Tipp. Kostenlos, kein Gruppenchat.</p>
           </div>
-          <button
-            type="button"
-            className="btn btn-primary btn-lg"
-            disabled={busy}
-            onClick={() => (authState.isLoggedIn ? act(() => joinGroup(group._id), 'Willkommen! Du bist jetzt beim Stammspiel.') : requireLogin())}
-          >
-            {authState.isLoggedIn ? 'Mitmachen' : 'Anmelden & mitmachen'}
-          </button>
+          {authState.isLoggedIn ? (
+            <button
+              type="button"
+              className="btn btn-primary btn-lg"
+              disabled={busy}
+              onClick={() => act(() => joinGroup(group._id), 'Willkommen! Du bist jetzt beim Stammspiel.')}
+            >
+              Mitmachen
+            </button>
+          ) : (
+            // Guests join with name and email only: no password, no detour.
+            <QuickJoin
+              groupKey={group._id}
+              onLogin={requireLogin}
+              onJoined={(g) => {
+                setGroup(g)
+                toast('Willkommen! Du bist jetzt beim Stammspiel.')
+              }}
+            />
+          )}
         </section>
       )}
 

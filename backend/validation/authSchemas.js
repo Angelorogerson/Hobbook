@@ -43,7 +43,14 @@ export const updatePasswordSchema = z.object({
   newPassword,
 });
 
-export const deleteAccountSchema = z.object({ password: existingPassword });
+// Accounts with a password confirm with it. Accounts without one (joined with name
+// and email, sign in by link) confirm by typing their email address.
+export const deleteAccountSchema = z
+  .object({ password: existingPassword.optional(), confirmEmail: email.optional() })
+  .refine((d) => d.password !== undefined || d.confirmEmail !== undefined, {
+    message: 'Bitte bestätige mit deinem Passwort',
+    path: ['password'],
+  });
 
 // One-time token from an email link (32 random bytes as hex). Anything else,
 // including non-strings, is simply an invalid link.
@@ -57,3 +64,15 @@ export const forgotPasswordSchema = z.object({ email });
 export const resetPasswordSchema = z.object({ token: linkToken, password: newPassword });
 
 export const verifyEmailSchema = z.object({ token: linkToken });
+
+// Sign-in by email link. `next` is where to continue afterwards (checked again when used).
+export const loginLinkSchema = z.object({ email, next: z.string().max(200).optional() });
+
+export const consumeLoginLinkSchema = z.object({ token: linkToken });
+
+// Joining a Stammspiel from its invite link with name and email only.
+export const quickJoinSchema = z.object({
+  name: registerSchema.shape.name,
+  email,
+  ageConfirmed: registerSchema.shape.ageConfirmed,
+});

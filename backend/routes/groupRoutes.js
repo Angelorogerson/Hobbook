@@ -15,11 +15,13 @@ import {
   transferOwnership,
   removeMemberHandler,
   unblockMember,
+  quickJoin,
 } from '../controllers/groupController.js';
 import protect from '../middleware/auth.js';
 import optionalAuth from '../middleware/optionalAuth.js';
 import { validate, validateObjectId } from '../middleware/validate.js';
-import { writeLimiter } from '../middleware/rateLimits.js';
+import { writeLimiter, authLimiter } from '../middleware/rateLimits.js';
+import { quickJoinSchema } from '../validation/authSchemas.js';
 import {
   createGroupSchema,
   updateGroupSchema,
@@ -37,6 +39,8 @@ router.post('/', protect, writeLimiter, validate(createGroupSchema), createGroup
 router.get('/', optionalAuth, validate(listGroupsQuerySchema, 'query'), listGroups);
 router.get('/mine', protect, getMyGroups);
 router.get('/:key', optionalAuth, getGroup);
+// Join from the invite link with name and email only (creates the account).
+router.post('/:key/quick-join', authLimiter, validate(quickJoinSchema), quickJoin);
 router.patch('/:id', validateObjectId(), protect, writeLimiter, validate(updateGroupSchema), updateGroup);
 router.delete('/:id', validateObjectId(), protect, writeLimiter, validate(endGroupSchema), endGroup);
 router.post('/:id/join', validateObjectId(), protect, writeLimiter, joinGroup);

@@ -11,6 +11,8 @@ export interface User {
   emailNotifications?: boolean
   /** false until the person opened the confirmation link from their email. */
   emailVerified?: boolean
+  /** false: the account signs in by email link and has no password yet. */
+  hasPassword?: boolean
 }
 
 export interface AuthState {

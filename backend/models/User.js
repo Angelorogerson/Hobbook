@@ -72,6 +72,12 @@ const userSchema = new mongoose.Schema(
     emailVerifiedAt: { type: Date },
     emailVerifyTokenHash: { type: String, select: false },
     emailVerifyExpires: { type: Date, select: false },
+    // Sign-in by email link: one-time token (hash only), valid for a few minutes.
+    loginTokenHash: { type: String, select: false },
+    loginTokenExpires: { type: Date, select: false },
+    // false for accounts created by joining with name and email only: they sign in
+    // by email link until the person sets a password.
+    passwordSet: { type: Boolean, default: true },
 
     // Secret part of the personal calendar feed address (.ics). Replaced to revoke old links.
     calendarKey: { type: String, select: false },

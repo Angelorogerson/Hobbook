@@ -44,7 +44,7 @@ test('Stammspiel: create once → invite link → answer (app and email) → dec
   const player = await playerCtx.newPage()
   await player.goto(new URL(invite).pathname)
   await expect(player.getByRole('heading', { name: 'Korb am Feld' })).toBeVisible()
-  await player.getByRole('button', { name: 'Anmelden & mitmachen' }).click()
+  await player.getByRole('button', { name: 'Schon ein Konto? Anmelden' }).click()
   await expect(player.getByText(/um beim Stammspiel mitzumachen/)).toBeVisible()
   await login(player, PLAYER)
   await expect(player.getByRole('heading', { name: 'Korb am Feld' })).toBeVisible()

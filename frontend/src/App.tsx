@@ -34,6 +34,7 @@ const WelcomePage = lazy(() => import('@/pages/auth/WelcomePage'))
 const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'))
 const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage'))
+const LoginLinkPage = lazy(() => import('@/pages/auth/LoginLinkPage'))
 const PosterPage = lazy(() => import('@/pages/events/PosterPage'))
 const FeedbackPage = lazy(() => import('@/pages/main/FeedbackPage'))
 const AdminFeedbackPage = lazy(() => import('@/pages/admin/AdminFeedbackPage'))
@@ -121,6 +122,7 @@ export default function App() {
               <Route path="/passwort-vergessen" element={<ForgotPasswordPage />} />
               <Route path="/passwort-neu/:token" element={<ResetPasswordPage />} />
               <Route path="/email-bestaetigen/:token" element={<VerifyEmailPage />} />
+              <Route path="/anmelden/:token" element={<LoginLinkPage />} />
               <Route path="/feedback" element={<FeedbackPage />} />
               <Route path="/" element={<HomeRoute />} />
               <Route path={DISCOVER_PATH} element={<DiscoverPage initialView="list" />} />

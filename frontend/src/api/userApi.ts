@@ -7,7 +7,8 @@ export async function changePassword(currentPassword: string, newPassword: strin
   return data.message
 }
 
-export async function deleteAccount(password: string): Promise<string> {
-  const { data } = await api.delete('/users/me', { data: { password } })
+/** Confirm with the password, or with the email address for accounts that have no password. */
+export async function deleteAccount(confirm: { password: string } | { confirmEmail: string }): Promise<string> {
+  const { data } = await api.delete('/users/me', { data: confirm })
   return data.message
 }

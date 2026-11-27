@@ -8,16 +8,19 @@ import {
   sendPasswordResetMail,
   sendVerifyMail,
 } from '../services/accountMail.js';
+import { issueLoginLink, consumeLoginLink } from '../services/loginLink.js';
 
 export const signToken = (user) =>
   jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 
-const sessionUser = (user) => ({
+export const sessionUser = (user) => ({
   _id: user._id,
   name: user.name,
   email: user.email,
   role: user.role,
   emailVerified: Boolean(user.emailVerifiedAt),
+  // false: the account signs in by email link (no password chosen yet)
+  hasPassword: user.passwordSet !== false,
 });
 
 const BLOCKED_MESSAGE = 'Dieses Konto ist gesperrt. Wenn du denkst, das ist ein Fehler, schreib uns (Kontakt im Impressum).';
@@ -82,6 +85,7 @@ const getMe = async (req, res) => {
       sports: u.sports || [],
       emailNotifications: u.emailNotifications !== false,
       emailVerified: Boolean(u.emailVerifiedAt),
+      hasPassword: u.passwordSet !== false,
     },
   });
 };
@@ -128,6 +132,7 @@ const resetPassword = async (req, res) => {
   // Saving runs the model hook: hashes the password and sets passwordChangedAt,
   // which ends every session issued before now.
   user.password = password;
+  user.passwordSet = true;
   if (!user.emailVerifiedAt) {
     // The link was sent to this address, so the address is confirmed as well.
     user.emailVerifiedAt = new Date();
@@ -182,4 +187,30 @@ const resendVerification = async (req, res) => {
   res.json({ message: 'Wir haben dir einen neuen Link geschickt. Er gilt 7 Tage.', emailVerified: false });
 };
 
-export { register, login, getMe, forgotPassword, resetPassword, verifyEmail, resendVerification };
+/**
+ * POST /api/auth/link — body validated by loginLinkSchema.
+ * Always the same answer, so nobody can find out which addresses have an account.
+ */
+const requestLoginLink = async (req, res) => {
+  const { email, next } = req.validated.body;
+  const user = await User.findOne({ email });
+  if (user && user.isActive !== false) inBackground(() => issueLoginLink(user, next));
+  res.json({
+    message: 'Wenn es ein Konto mit dieser E-Mail-Adresse gibt, haben wir dir einen Anmelde-Link geschickt. Er gilt 20 Minuten.',
+  });
+};
+
+/** POST /api/auth/link/consume — body validated by consumeLoginLinkSchema. Answers like login. */
+const useLoginLink = async (req, res) => {
+  const user = await consumeLoginLink(req.validated.body.token);
+  if (!user) {
+    const message = 'Dieser Link ist ungültig, abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen an.';
+    return res.status(400).json({ message, errors: { token: message } });
+  }
+  if (user.isActive === false) {
+    return res.status(403).json({ message: BLOCKED_MESSAGE });
+  }
+  res.json({ token: signToken(user), user: sessionUser(user) });
+};
+
+export { register, login, getMe, forgotPassword, resetPassword, verifyEmail, resendVerification, requestLoginLink, useLoginLink };

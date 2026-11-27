@@ -292,3 +292,42 @@
 .group-members .link-btn.danger-text {
   color: var(--c-danger);
 }
+
+/* Join with name and email (guests on the invite page) */
+.quick-join {
+  flex: 1 1 100%;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.quick-join-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+.quick-join .field {
+  margin: 0;
+}
+.quick-join-submit {
+  justify-self: start;
+}
+.quick-join-foot {
+  margin: 0;
+}
+.quick-join-sent {
+  flex: 1 1 100%;
+}
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-link, var(--c-accent-text));
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (max-width: 860px) {
+  .quick-join-submit {
+    justify-self: stretch;
+  }
+}

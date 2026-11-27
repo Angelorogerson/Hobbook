@@ -1,3 +1,13 @@
+# Changes: never empty, and joining in 20 seconds (2026-11-27)
+
+Branch `feature/never-empty-quick-join`.
+
+- **Weekly games stay visible:** a public Stammspiel only appeared in Discover while its game was open for answers. `GET /api/events?planned=true` now also lists the next planned game of each Stammspiel without an open game (`services/plannedGames.js`): same filters as events, first page only, id `plan-<groupId>`, `planned: true`, `opensAt`. List, map and landing show it with "N Mitglieder · Zusagen ab <Wochentag>"; it links to the Stammspiel and cannot be joined or saved.
+- **Join with name and email:** guests on an invite page (`/s/:code`) see a short form instead of the sign-up detour. `POST /api/groups/:key/quick-join` creates an account without a password (`User.passwordSet: false`), prefills city and sport from the Stammspiel, adds the member and returns a session. A known address is never signed in or added: its owner gets a sign-in link that leads back and finishes the join.
+- **Sign-in by email link:** `POST /api/auth/link` (always the same answer) and `POST /api/auth/link/consume`; link `/anmelden/:token?weiter=<app path>`, 20 minutes, one use, hash stored only. Button "Ohne Passwort: Link per E-Mail" on the login page.
+- **Accounts without a password:** `hasPassword` in the session user; the profile offers "Passwort festlegen" (reset link); deleting such an account is confirmed with the email address instead of a password.
+- **Tests:** backend `planned.test.js`, `quick-join.test.js`; frontend `EventCard.planned.test.tsx`, `QuickJoin.test.tsx`; E2E invite flows rewritten in `stammspiel-people.spec.ts`.
+
 # Changes: ten smaller features (2026-11-20)
 
 Branch `feature/ten-features`. Built in parallel on a shared skeleton (database fields, empty routers, placeholder pages), then merged and tested together.

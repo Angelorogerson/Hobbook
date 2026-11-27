@@ -26,3 +26,15 @@ export async function resendVerification(): Promise<{ message: string; emailVeri
   const { data } = await api.post('/auth/verify/resend')
   return { message: data.message, emailVerified: data.emailVerified === true }
 }
+
+/** Ask for a sign-in link by email. The answer is the same whether or not the account exists. */
+export async function requestLoginLink(email: string, next?: string): Promise<string> {
+  const { data } = await api.post('/auth/link', { email, ...(next ? { next } : {}) })
+  return data.message
+}
+
+/** Sign in with the token from the email link. Answers like a login. */
+export async function consumeLoginLink(token: string): Promise<{ token: string; user: User }> {
+  const { data } = await api.post('/auth/link/consume', { token })
+  return { token: data.token, user: data.user }
+}

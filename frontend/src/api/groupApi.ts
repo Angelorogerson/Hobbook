@@ -1,3 +1,4 @@
+import type { User } from '@/store/AuthContext'
 import api from './axiosInstance'
 import type { EventLevel, EventVisibility, PublicPerson, SportEvent } from './eventApi'
 
@@ -124,4 +125,14 @@ export async function remindNonResponders(id: string): Promise<{ group: Group; r
 export async function endGroup(id: string, reason?: string): Promise<Group> {
   const { data } = await api.delete(`/groups/${id}`, { data: { reason } })
   return data.group
+}
+
+export type QuickJoinResult =
+  | { status: 'joined'; token: string; user: User; group: Group }
+  | { status: 'check_email'; message: string }
+
+/** Join from an invite link with name and email only. A new address gets an account and a session. */
+export async function quickJoinGroup(key: string, input: { name: string; email: string }): Promise<QuickJoinResult> {
+  const { data } = await api.post(`/groups/${key}/quick-join`, { ...input, ageConfirmed: true })
+  return data
 }

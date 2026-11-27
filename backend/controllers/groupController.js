@@ -1,5 +1,9 @@
+import crypto from 'node:crypto';
+import { signToken, sessionUser } from './authController.js';
+import { issueLoginLink } from '../services/loginLink.js';
+import { newToken, sendVerifyMail, VERIFY_TTL_MS } from '../services/accountMail.js';
 import mongoose from 'mongoose';
-import { ConnectEvent, Group } from '../models/index.js';
+import { ConnectEvent, Group, User } from '../models/index.js';
 import { serializeEvent } from '../utils/serializeEvent.js';
 import { displayName } from '../utils/text.js';
 import { addDays, isoWeekday, localDateKey, zonedTimeToUtc } from '../utils/time.js';
@@ -234,33 +238,95 @@ export const getGroup = async (req, res) => {
 };
 
 /** POST /api/groups/:id/join — become a member (from the invite link). */
-export const joinGroup = async (req, res) => {
-  const uid = req.user._id;
-  const target = await Group.findById(req.params.id).select('blocked').lean();
-  if (target && isBlocked(target, uid)) return res.status(403).json({ message: 'Du kannst diesem Stammspiel nicht beitreten.' });
+/**
+ * Make `user` a member (atomic, no duplicates) and tell the hosts.
+ * @returns {Promise<object|null>} the updated group, or null when nothing changed
+ *   (already a member, ended or unknown Stammspiel)
+ */
+async function addMember(groupId, user) {
+  const uid = user._id;
   const updated = await Group.findOneAndUpdate(
-    { _id: req.params.id, active: true, 'members.user': { $ne: uid } },
+    { _id: groupId, active: true, 'members.user': { $ne: uid } },
     { $push: { members: { user: uid, joinedAt: new Date() } } },
     { new: true }
   ).lean();
-  if (!updated) {
-    const group = await Group.findById(req.params.id).lean();
-    if (!group) return notFound(res);
-    if (!group.active) return res.status(409).json({ message: 'Dieses Stammspiel wurde beendet' });
-    return reply(res, req, group._id, { alreadyMember: true });
-  }
+  if (!updated) return null;
   // Auto-in groups: a new member is planned for the next game straight away.
   const upcoming = await ConnectEvent.findOne({ group: updated._id, status: { $in: ACTIVE }, startAt: { $gt: new Date() } }).lean();
   if (upcoming && updated.rsvpMode === 'autoIn') await joinOrWait(upcoming._id, uid, { waitIfFull: true });
   await notify({
     users: [updated.organizer, ...(updated.coHosts || [])],
     type: 'joined_group',
-    title: `${displayName(req.user.name)} ist jetzt bei ${updated.name}`,
+    title: `${displayName(user.name)} ist jetzt bei ${updated.name}`,
     link: `/stammspiel/${updated._id}`,
     group: updated,
     email: false,
   });
+  return updated;
+}
+
+export const joinGroup = async (req, res) => {
+  const uid = req.user._id;
+  const target = await Group.findById(req.params.id).select('blocked').lean();
+  if (target && isBlocked(target, uid)) return res.status(403).json({ message: 'Du kannst diesem Stammspiel nicht beitreten.' });
+  const updated = await addMember(req.params.id, req.user);
+  if (!updated) {
+    const group = await Group.findById(req.params.id).lean();
+    if (!group) return notFound(res);
+    if (!group.active) return res.status(409).json({ message: 'Dieses Stammspiel wurde beendet' });
+    return reply(res, req, group._id, { alreadyMember: true });
+  }
   return reply(res, req, updated._id);
+};
+
+/**
+ * POST /api/groups/:key/quick-join — join from the invite link with name and email only.
+ * - New address: creates an account without a password (sign-in by email link later),
+ *   makes the person a member and answers with a session, like registration does.
+ * - Known address: nobody is signed in or added here. The owner of the address gets a
+ *   sign-in link that leads back to this Stammspiel, where joining finishes.
+ */
+export const quickJoin = async (req, res) => {
+  const { group } = await findGroup(req.params.key);
+  if (!group) return notFound(res);
+  if (!group.active) return res.status(409).json({ message: 'Dieses Stammspiel wurde beendet' });
+  const { name, email } = req.validated.body;
+  const path = `/s/${group.inviteCode}`;
+
+  const existing = await User.findOne({ email });
+  if (existing) {
+    if (existing.isActive !== false) {
+      issueLoginLink(existing, path).catch((err) => console.error('[mail] failed:', err.message));
+    }
+    return res.json({
+      status: 'check_email',
+      message: 'Zu dieser E-Mail-Adresse gibt es schon ein Konto. Wir haben dir einen Anmelde-Link geschickt. Tippe ihn an, dann bist du gleich dabei.',
+    });
+  }
+
+  const verify = newToken();
+  const user = await User.create({
+    name,
+    email,
+    // Nobody knows this password: the account signs in by email link until one is set.
+    password: crypto.randomBytes(32).toString('hex'),
+    passwordSet: false,
+    ageConfirmedAt: new Date(),
+    city: group.location?.city || undefined,
+    sports: [group.sport],
+    emailVerifyTokenHash: verify.hash,
+    emailVerifyExpires: new Date(Date.now() + VERIFY_TTL_MS),
+  });
+  sendVerifyMail(user, verify.token).catch((err) => console.error('[mail] failed:', err.message));
+
+  await addMember(group._id, user);
+  const fresh = await findGroup(String(group._id));
+  return res.status(201).json({
+    status: 'joined',
+    token: signToken(user),
+    user: sessionUser(user),
+    group: await serializeGroup(fresh.group, user, { viaCode: true }),
+  });
 };
 
 /** POST /api/groups/:id/leave — leave the Stammspiel (and free a spot in the next game). */

@@ -84,6 +84,7 @@ const updatePassword = async (req, res) => {
   }
 
   user.password = newPassword;
+  user.passwordSet = true;
   await user.save();
   // Sessions issued before a password change stop working; this device gets a fresh one.
   res.json({ message: 'Passwort erfolgreich geändert', token: signToken(user) });
@@ -97,9 +98,14 @@ const updatePassword = async (req, res) => {
  * - reports keep their content but lose the reporter reference
  */
 const deleteMe = async (req, res) => {
-  const { password } = req.validated.body;
+  const { password, confirmEmail } = req.validated.body;
   const user = await User.findById(req.user._id).select('+password');
-  if (!(await user.comparePassword(password))) {
+  if (user.passwordSet === false) {
+    // No password to ask for: the person confirms by typing their own address.
+    if (confirmEmail !== user.email) {
+      return res.status(400).json({ message: 'Bitte bestätige mit deiner E-Mail-Adresse' });
+    }
+  } else if (!password || !(await user.comparePassword(password))) {
     return res.status(400).json({ message: 'Bitte bestätige mit deinem Passwort' });
   }
 

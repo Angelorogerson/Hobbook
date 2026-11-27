@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { AlertTriangle, Info } from 'lucide-react'
+import { AlertTriangle, Info, Mail } from 'lucide-react'
 import { useAuthContext } from '@/store/AuthContext'
 import { apiError } from '@/api/axiosInstance'
+import { requestLoginLink } from '@/api/authApi'
 import './auth.css'
 
 interface FromState {
@@ -35,6 +36,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [linkBusy, setLinkBusy] = useState(false)
+  const [linkNotice, setLinkNotice] = useState('')
 
   return (
     <div className="auth-page">
@@ -84,6 +87,35 @@ export default function LoginPage() {
           )}
           <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
             {busy ? 'Wird angemeldet …' : 'Anmelden'}
+          </button>
+          {linkNotice && (
+            <p className="notice notice-info" role="status">
+              <Info size={18} aria-hidden="true" />
+              {linkNotice}
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn btn-secondary btn-block"
+            disabled={linkBusy}
+            onClick={async () => {
+              setError('')
+              setLinkNotice('')
+              if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+                setError('Gib oben deine E-Mail-Adresse ein. Dann schicken wir dir einen Anmelde-Link.')
+                return
+              }
+              setLinkBusy(true)
+              try {
+                setLinkNotice(await requestLoginLink(email.trim(), from))
+              } catch (err) {
+                setError(apiError(err, 'Der Link konnte nicht gesendet werden.').message)
+              } finally {
+                setLinkBusy(false)
+              }
+            }}
+          >
+            <Mail size={16} aria-hidden="true" /> {linkBusy ? 'Wird gesendet …' : 'Ohne Passwort: Link per E-Mail'}
           </button>
         </form>
         <p className="auth-switch">

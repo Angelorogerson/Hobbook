@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthContext } from '@/store/AuthContext'
 import { changePassword, deleteAccount } from '@/api/userApi'
+import { requestPasswordReset } from '@/api/authApi'
 import { apiError } from '@/api/axiosInstance'
 import Modal from '@/components/common/Modal'
 import { SPORTS } from '@/constants/sports'
@@ -96,6 +97,35 @@ export default function ProfilePage() {
         </form>
       </section>
 
+      {user.hasPassword === false ? (
+        <section className="card profile-section">
+          <h2>Passwort festlegen</h2>
+          <p className="hint" style={{ marginBottom: 12 }}>
+            Du meldest dich bisher mit einem Link per E-Mail an. Wenn du lieber ein Passwort möchtest, schicken wir dir einen Link zum
+            Festlegen an {user.email}.
+          </p>
+          {pwMsg && (
+            <p className={`notice notice-${pwMsg.type}`} role="status">
+              {pwMsg.text}
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={async () => {
+              setPwMsg(null)
+              try {
+                await requestPasswordReset(user.email)
+                setPwMsg({ type: 'success', text: 'Wir haben dir einen Link geschickt. Er gilt 60 Minuten.' })
+              } catch (err) {
+                setPwMsg({ type: 'danger', text: apiError(err).message })
+              }
+            }}
+          >
+            Link zum Festlegen senden
+          </button>
+        </section>
+      ) : (
       <section className="card profile-section">
         <h2>Passwort ändern</h2>
         <form
@@ -135,6 +165,7 @@ export default function ProfilePage() {
           </button>
         </form>
       </section>
+      )}
 
       <NotificationSettings />
 
@@ -211,7 +242,7 @@ export default function ProfilePage() {
                 e.preventDefault()
                 setDeleteErr('')
                 try {
-                  await deleteAccount(deletePw)
+                  await deleteAccount(user.hasPassword === false ? { confirmEmail: deletePw.trim() } : { password: deletePw })
                   logout()
                   navigate('/', { replace: true })
                 } catch (err) {
@@ -219,10 +250,17 @@ export default function ProfilePage() {
                 }
               }}
             >
-              <div className="field">
-                <label htmlFor="p-del">Zur Bestätigung dein Passwort</label>
-                <input id="p-del" type="password" className="input" autoComplete="current-password" value={deletePw} onChange={(e) => setDeletePw(e.target.value)} required />
-              </div>
+              {user.hasPassword === false ? (
+                <div className="field">
+                  <label htmlFor="p-del">Zur Bestätigung deine E-Mail-Adresse</label>
+                  <input id="p-del" type="email" className="input" autoComplete="email" value={deletePw} onChange={(e) => setDeletePw(e.target.value)} required />
+                </div>
+              ) : (
+                <div className="field">
+                  <label htmlFor="p-del">Zur Bestätigung dein Passwort</label>
+                  <input id="p-del" type="password" className="input" autoComplete="current-password" value={deletePw} onChange={(e) => setDeletePw(e.target.value)} required />
+                </div>
+              )}
               {deleteErr && (
                 <p className="error" role="alert">
                   {deleteErr}
