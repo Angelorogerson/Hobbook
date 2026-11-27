@@ -8,6 +8,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  /* Never wider than its grid column, whatever a card contains */
+  min-width: 0;
   border-right: 1px solid var(--c-border);
   background: var(--c-bg);
 }
@@ -40,6 +42,7 @@
 .discover-cards {
   list-style: none;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 /* Empty state: "Event erstellen" and "Sag mir Bescheid" side by side, stacked when narrow */
@@ -106,7 +109,8 @@
 /* Phone: one view at a time, toggle above the tab bar */
 @media (max-width: 860px) {
   .discover {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): a wide card must not push the page wider than the phone */
+    grid-template-columns: minmax(0, 1fr);
     position: relative;
   }
   .discover-panel {
