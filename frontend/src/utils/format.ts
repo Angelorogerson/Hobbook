@@ -102,7 +102,17 @@ export const osmLink = (lat: number, lng: number) =>
 /** Opens the phone's maps app (or Google Maps in the browser) with directions to the meeting point. */
 export const routeLink = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
 
-export const spotsText = (e: Pick<SportEvent, 'participantCount' | 'maxParticipants'>) => capacityText(e.participantCount, e.maxParticipants)
+/** Planned weekly game: who belongs to it and when answers open ("3 Mitglieder · Zusagen ab Samstag"). */
+export function plannedText(e: Pick<SportEvent, 'series' | 'opensAt' | 'timezone'>, now = new Date()) {
+  const n = e.series?.memberCount ?? 0
+  const members = `${n} ${n === 1 ? 'Mitglied' : 'Mitglieder'}`
+  if (!e.opensAt || new Date(e.opensAt) <= now) return `${members} · Zusagen öffnen in Kürze`
+  const day = new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: e.timezone || browserTimeZone() }).format(new Date(e.opensAt))
+  return `${members} · Zusagen ab ${day}`
+}
+
+export const spotsText = (e: Pick<SportEvent, 'participantCount' | 'maxParticipants' | 'planned' | 'series' | 'opensAt' | 'timezone'>) =>
+  e.planned ? plannedText(e) : capacityText(e.participantCount, e.maxParticipants)
 
 /** "Do. 16:00" in the event's time zone (deadlines, short mentions). */
 export function formatShortWhen(iso: string, timeZone?: string) {

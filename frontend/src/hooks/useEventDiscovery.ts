@@ -150,6 +150,8 @@ export function useEventDiscovery() {
       // Shorter texts are not searched (the API would refuse them).
       q: filters.search.length >= SEARCH_MIN ? filters.search : undefined,
       level: filters.level || undefined,
+      // Weekly games between two Spieltermine stay visible with their next planned date.
+      planned: true,
       limit: PAGE_SIZE,
     }),
     // freeOnly is applied in the browser and must not trigger a new request

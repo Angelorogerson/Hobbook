@@ -8,6 +8,7 @@ import { announceDecision, isHost } from '../services/stammspiel.js';
 import { afterPromotion, confirmSpot } from '../services/promotion.js';
 import { isBlocked } from '../services/groupAdmin.js';
 import { notifyAlertsForEvent } from '../services/alerts.js';
+import { plannedGames } from '../services/plannedGames.js';
 
 const CREATOR_FIELDS = 'name';
 const CREATOR_DETAIL_FIELDS = 'name createdAt';
@@ -125,9 +126,21 @@ export const getEvents = async (req, res) => {
     ConnectEvent.countDocuments(filter),
   ]);
 
+  const events = docs.map((e) => serializeEvent(e, { viewer: req.user }));
+
+  // Weekly games between two Spieltermine: show the next planned one, so a city
+  // with regular games never looks empty. First page only; they cannot be paged.
+  let plannedCount = 0;
+  if (q.planned && q.page === 1 && !q.includePast) {
+    const planned = await plannedGames(q, { viewer: req.user, now });
+    plannedCount = planned.length;
+    events.push(...planned);
+    events.sort((a, b) => new Date(a.startAt) - new Date(b.startAt));
+  }
+
   res.json({
-    events: docs.map((e) => serializeEvent(e, { viewer: req.user })),
-    total,
+    events,
+    total: total + plannedCount,
     page: q.page,
     limit: q.limit,
   });

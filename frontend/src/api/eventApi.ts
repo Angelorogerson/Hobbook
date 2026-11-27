@@ -81,7 +81,23 @@ export interface SportEvent {
   myNoShow?: { markedAt: string; disputed: boolean }
   /** Moved up shortly before kick-off: confirm by then, or the spot passes on. */
   myPendingPromotion?: { confirmBy: string } | null
+
+  /**
+   * The next planned game of a weekly Stammspiel whose answers are not open yet.
+   * Not a real event: it cannot be joined or saved and links to the Stammspiel.
+   */
+  planned?: boolean
+  /** Planned games: when answers open. */
+  opensAt?: string
 }
+
+const PLANNED_PREFIX = 'plan-'
+
+/** App path for an id from a discovery result (a real event or a planned weekly game). */
+export const eventPathForId = (id: string) =>
+  id.startsWith(PLANNED_PREFIX) ? `/stammspiel/${id.slice(PLANNED_PREFIX.length)}` : `/events/${id}`
+
+export const eventPath = (e: Pick<SportEvent, '_id'>) => eventPathForId(e._id)
 
 export type Decision = 'open' | 'on' | 'off'
 export type MyAnswer = 'in' | 'out' | 'waiting' | null
@@ -132,6 +148,8 @@ export interface EventQuery {
   q?: string
   /** Events with this level or for everyone. */
   level?: Exclude<EventLevel, 'all'>
+  /** Also list the next planned game of weekly Stammspiele that have no open game yet. */
+  planned?: boolean
 }
 
 export interface EventListResult {
@@ -162,6 +180,7 @@ export function toQueryParams(q: EventQuery): Record<string, string> {
   if (q.series) p.series = 'true'
   if (q.q?.trim()) p.q = q.q.trim()
   if (q.level) p.level = q.level
+  if (q.planned) p.planned = 'true'
   return p
 }
 

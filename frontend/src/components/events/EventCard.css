@@ -165,3 +165,18 @@
 .event-card:has(.event-card-save) .event-card-top {
   padding-right: var(--space-8);
 }
+
+/* Planned weekly game: members and when answers open, in place of the capacity meter */
+.event-card-planned {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--c-text-muted);
+}
+.event-card-planned svg {
+  flex-shrink: 0;
+}

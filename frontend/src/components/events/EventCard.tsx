@@ -1,10 +1,10 @@
 import { forwardRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock, MapPin, Crosshair, Repeat } from 'lucide-react'
+import { Users, Clock, MapPin, Crosshair, Repeat } from 'lucide-react'
 import { WEEKDAYS_SHORT } from '@/api/groupApi'
-import type { SportEvent } from '@/api/eventApi'
+import { eventPath, type SportEvent } from '@/api/eventApi'
 import { sportLabel, levelLabel } from '@/constants/sports'
-import { formatEventDate } from '@/utils/format'
+import { formatEventDate, plannedText } from '@/utils/format'
 import { formatDistance } from '@/utils/geo'
 import SportIcon from '@/components/ui/SportIcon'
 import { CapacityMeter, DateTile } from '@/components/ui/DataPieces'
@@ -40,7 +40,7 @@ const EventCard = forwardRef<HTMLElement, Props>(function EventCard({ event, sel
       data-testid="event-card"
     >
       <DateTile iso={event.startAt} timeZone={event.timezone} />
-      {!event.isOrganizer && (
+      {!event.isOrganizer && !event.planned && (
         <span className="event-card-save">
           <SaveButton event={event} onChange={onSavedChange} />
         </span>
@@ -67,7 +67,7 @@ const EventCard = forwardRef<HTMLElement, Props>(function EventCard({ event, sel
         </div>
 
         <h3 className="event-card-title">
-          <Link to={`/events/${event._id}`}>
+          <Link to={eventPath(event)}>
             {event.title}
           </Link>
         </h3>
@@ -88,7 +88,14 @@ const EventCard = forwardRef<HTMLElement, Props>(function EventCard({ event, sel
         </ul>
 
         <div className="event-card-foot">
-          <CapacityMeter taken={event.participantCount} max={event.maxParticipants} status={event.status} />
+          {event.planned ? (
+            // A weekly game before its answers open: nothing to count yet.
+            <p className="event-card-planned">
+              <Users size={15} aria-hidden="true" /> {plannedText(event)}
+            </p>
+          ) : (
+            <CapacityMeter taken={event.participantCount} max={event.maxParticipants} status={event.status} />
+          )}
           {mappable ? (
             onShowOnMap && (
               <button

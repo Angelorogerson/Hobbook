@@ -13,7 +13,7 @@ export function useLandingEvents() {
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     const ctrl = new AbortController()
-    listEvents({ limit: 6 }, ctrl.signal)
+    listEvents({ limit: 6, planned: true }, ctrl.signal)
       .then((r) => setEvents(r.events))
       .catch(() => {
         if (!ctrl.signal.aborted) {

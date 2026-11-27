@@ -63,7 +63,7 @@ describe('LandingPage', () => {
     const rail = await screen.findByRole('list', { name: 'Aktuelle Events' })
     expect(within(rail).getAllByTestId('event-card')).toHaveLength(2)
     expect(within(rail).getByRole('link', { name: 'Echtes Event A' })).toHaveAttribute('href', '/events/a')
-    expect(listEvents).toHaveBeenCalledWith({ limit: 6 }, expect.anything())
+    expect(listEvents).toHaveBeenCalledWith({ limit: 6, planned: true }, expect.anything())
   })
 
   it('is honest when there are no events (no invented content)', async () => {

@@ -136,6 +136,8 @@ export const listEventsQuerySchema = z.object({
   includeCancelled: z.enum(['true', 'false']).optional().transform((v) => v === 'true'),
   // Only games of weekly Stammspiele
   series: z.enum(['true', 'false']).optional().transform((v) => v === 'true'),
+  // Also list the next planned game of weekly Stammspiele that have no open game yet.
+  planned: z.enum(['true', 'false']).optional().transform((v) => v === 'true'),
   // Text search in title and place name (an empty value means: no search)
   q: z.preprocess(
     (v) => (typeof v === 'string' ? v.trim() || undefined : v),

@@ -8,6 +8,7 @@ import AlertButton from '@/components/events/AlertButton'
 import { EmptyState, EventCardSkeleton } from '@/components/ui/DataPieces'
 import { NEAR_RADIUS_KM, useEventDiscovery } from '@/hooks/useEventDiscovery'
 import { sportLabel } from '@/constants/sports'
+import { eventPathForId } from '@/api/eventApi'
 import { distanceKm } from '@/utils/geo'
 import { prefersReducedMotion, scrollBehavior } from '@/utils/motion'
 import RollingNumber from '@/components/ui/RollingNumber'
@@ -244,7 +245,7 @@ export default function DiscoverPage({ initialView }: Props) {
             setSelectSource('map')
             setSelectedId(id || null)
           }}
-          onOpen={(id) => navigate(`/events/${id}`)}
+          onOpen={(id) => navigate(eventPathForId(id))}
           onSearchArea={d.setArea}
           fitKey={fitKey}
           focus={d.filters.near}

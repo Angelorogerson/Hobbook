@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import maplibregl, { Map as MlMap, Marker, Popup } from 'maplibre-gl'
 import { Box, ChevronRight, LocateFixed, Search, X } from 'lucide-react'
-import type { BBox, SportEvent } from '@/api/eventApi'
+import { eventPath, type BBox, type SportEvent } from '@/api/eventApi'
 import { sportColor, sportLabel } from '@/constants/sports'
 import { formatEventDate, spotsText } from '@/utils/format'
 import { BUILDINGS_MIN_ZOOM, boundsToBBox, createMap, has3dBuildings, set3d, sportIconSvg, webglSupported } from './mapSetup'
@@ -58,7 +58,7 @@ function popupContent(e: SportEvent, onOpen?: (id: string) => void) {
   const root = document.createElement('div')
   root.className = 'map-popup'
   const title = document.createElement('a')
-  title.href = `/events/${e._id}`
+  title.href = eventPath(e)
   title.className = 'map-popup-title'
   title.textContent = e.title
   if (onOpen) {
@@ -392,7 +392,7 @@ export default function EventMap({
             <a
               key={preview._id}
               className="map-preview-link"
-              href={`/events/${preview._id}`}
+              href={eventPath(preview)}
               onClick={(ev) => {
                 if (!onOpen) return
                 ev.preventDefault()
