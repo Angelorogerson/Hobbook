@@ -9,6 +9,7 @@ import {
   sendVerifyMail,
 } from '../services/accountMail.js';
 import { issueLoginLink, consumeLoginLink } from '../services/loginLink.js';
+import { notifyPrefsOf } from '../services/notify.js';
 
 export const signToken = (user) =>
   jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
@@ -84,6 +85,7 @@ const getMe = async (req, res) => {
       city: u.city || '',
       sports: u.sports || [],
       emailNotifications: u.emailNotifications !== false,
+      notifyPrefs: notifyPrefsOf(u),
       emailVerified: Boolean(u.emailVerifiedAt),
       hasPassword: u.passwordSet !== false,
     },

@@ -72,7 +72,7 @@ export default function NotificationsPage() {
         <div>
           <h1 className="page-title">Benachrichtigungen</h1>
           <p className="page-subtitle">
-            Einladungen, Zu- und Absagen, Änderungen. Per E-Mail kommt nur das Wichtigste – einstellbar im <Link to="/profil#benachrichtigungen">Profil</Link>.
+            Einladungen, Zu- und Absagen, Änderungen. Per E-Mail kommt nur das Wichtigste – einstellbar im <Link to="/profil/benachrichtigungen">Profil</Link>.
           </p>
         </div>
       </div>

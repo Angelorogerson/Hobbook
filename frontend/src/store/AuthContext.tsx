@@ -9,10 +9,26 @@ export interface User {
   city?: string
   sports?: string[]
   emailNotifications?: boolean
+  /** Which kinds of email/push the person wants ("Meine Spiele" is always on). */
+  notifyPrefs?: NotifyPrefs
   /** false until the person opened the confirmation link from their email. */
   emailVerified?: boolean
   /** false: the account signs in by email link and has no password yet. */
   hasPassword?: boolean
+}
+
+export interface NotifyPrefs {
+  /** "Fragen & Nachrichten": comments under events */
+  questions: boolean
+  /** "Neue Events": search alerts and new members of your Stammspiel */
+  newEvents: boolean
+  /** Less urgent emails come as one summary per day */
+  digest: boolean
+}
+
+/** What PUT /users/me accepts; notifyPrefs may be partial. */
+export type UserUpdate = Partial<Pick<User, 'name' | 'city' | 'sports' | 'emailNotifications'>> & {
+  notifyPrefs?: Partial<NotifyPrefs>
 }
 
 export interface AuthState {
@@ -58,7 +74,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>
   register: (userData: RegisterInput) => Promise<void>
   logout: () => void
-  updateUser: (userData: Partial<Pick<User, 'name' | 'city' | 'sports' | 'emailNotifications'>>) => Promise<void>
+  updateUser: (userData: UserUpdate) => Promise<void>
   /** Sign in with a session the API just issued (e.g. after setting a new password). */
   setSession: (token: string, user: User) => void
   /** Reload the signed-in person's account from the API (e.g. after confirming the email address). */
@@ -111,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'LOGOUT' })
   }, [])
 
-  const updateUser = useCallback(async (userData: Partial<Pick<User, 'name' | 'city' | 'sports' | 'emailNotifications'>>) => {
+  const updateUser = useCallback(async (userData: UserUpdate) => {
     const { data } = await api.put('/users/me', userData)
     dispatch({ type: 'UPDATE_USER', payload: data.user })
   }, [])

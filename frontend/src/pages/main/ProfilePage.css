@@ -25,6 +25,17 @@
   }
 }
 
+/* Notification categories: switch row with its explanation lined up under the label. */
+.notify-pref {
+  margin-bottom: var(--space-3);
+}
+.notify-pref .hint {
+  padding-left: calc(20px + var(--space-3));
+}
+.profile-section h2 svg {
+  vertical-align: -2px;
+}
+
 .profile-links {
   list-style: none;
   display: grid;
