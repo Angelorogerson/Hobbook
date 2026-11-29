@@ -1,0 +1,17 @@
+/* Three tabs that fit side by side down to 320px. */
+.profile-tabs .tab:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 420px) {
+  .profile-tabs {
+    gap: 0;
+  }
+  .profile-tabs .tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 var(--space-2);
+    font-size: var(--text-sm);
+  }
+}

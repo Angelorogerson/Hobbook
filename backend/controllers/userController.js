@@ -8,6 +8,7 @@ import { cleanText } from '../utils/text.js';
 import { signToken } from './authController.js';
 import { Comment, Feedback } from '../models/index.js';
 import { effectiveStatus } from '../utils/serializeEvent.js';
+import { notifyPrefsOf } from '../services/notify.js';
 
 const publicUser = (u) => ({
   _id: u._id,
@@ -17,7 +18,10 @@ const publicUser = (u) => ({
   city: u.city || '',
   sports: u.sports || [],
   emailNotifications: u.emailNotifications !== false,
+  notifyPrefs: notifyPrefsOf(u),
 });
+
+const NOTIFY_PREF_KEYS = ['questions', 'newEvents', 'digest'];
 
 /**
  * Before an account is deleted: Stammspiele it organizes go to the longest-serving
@@ -68,6 +72,17 @@ const updateMe = async (req, res) => {
       return res.status(400).json({ message: 'Ungültige Einstellung', errors: { emailNotifications: 'Ungültig' } });
     }
     set.emailNotifications = req.body.emailNotifications;
+  }
+
+  // Partial update: only the switches that were sent change.
+  if (req.body.notifyPrefs !== undefined) {
+    const prefs = req.body.notifyPrefs;
+    const invalid = () => res.status(400).json({ message: 'Ungültige Einstellung', errors: { notifyPrefs: 'Ungültig' } });
+    if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) return invalid();
+    for (const [key, value] of Object.entries(prefs)) {
+      if (!NOTIFY_PREF_KEYS.includes(key) || typeof value !== 'boolean') return invalid();
+      set[`notifyPrefs.${key}`] = value;
+    }
   }
 
   const user = await User.findByIdAndUpdate(req.user._id, { $set: set }, { new: true, runValidators: true });
@@ -238,6 +253,8 @@ export const exportMe = async (req, res) => {
       role: user.role,
       createdAt: user.createdAt,
       emailNotifications: user.emailNotifications !== false,
+      notifyPrefs: notifyPrefsOf(user),
+      lastDigestAt: user.lastDigestAt || null,
       emailVerifiedAt: user.emailVerifiedAt || null,
       ageConfirmedAt: user.ageConfirmedAt || null,
       alerts: (user.alerts || []).map((a) => ({ city: a.city, sport: a.sport || null, createdAt: a.createdAt })),

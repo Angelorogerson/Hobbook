@@ -5,6 +5,7 @@ import { notify, answerButtons } from './notify.js';
 import { appUrl } from '../utils/linkToken.js';
 import { forecastFor } from './weather.js';
 import { expirePromotions } from './promotion.js';
+import { sendDigests } from './digest.js';
 import { addDays, formatClock, formatWhen, isoWeekday, localDateKey, zonedTimeToUtc } from '../utils/time.js';
 
 // The weekly loop of a Stammspiel:
@@ -368,5 +369,6 @@ export async function runJobs(now = new Date()) {
   summary.spotsPassed = await expirePromotions(now);
   summary.reminded = await sendReminders(now);
   summary.weather = await updateWeather(now);
+  summary.digests = await sendDigests(now);
   return summary;
 }

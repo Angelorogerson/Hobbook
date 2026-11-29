@@ -6,6 +6,31 @@ import { appUrl, signLink } from '../utils/linkToken.js';
 
 const uniqIds = (ids) => [...new Set(ids.filter(Boolean).map(String))];
 
+/**
+ * The three categories people can see in their settings. Everything not listed
+ * here is "Meine Spiele" (invites, decisions, changes, cancellations …): always on.
+ *   questions = "Fragen & Nachrichten", newEvents = "Neue Events".
+ */
+const CATEGORY_OF_TYPE = { comment: 'questions', new_event: 'newEvents', joined_group: 'newEvents' };
+export const categoryOf = (type) => CATEGORY_OF_TYPE[type] || 'games';
+
+/** Less urgent types: with the daily summary on, their emails wait for it. Push still goes right away. */
+export const DIGEST_TYPES = ['comment', 'new_event', 'joined_group'];
+
+/** Stored prefs with defaults filled in (older accounts have no sub-document). */
+export const notifyPrefsOf = (u) => ({
+  questions: u?.notifyPrefs?.questions !== false,
+  newEvents: u?.notifyPrefs?.newEvents !== false,
+  digest: u?.notifyPrefs?.digest !== false,
+});
+
+/** May this person get email/push for this type? (The in-app notice is always created.) */
+export function categoryAllowed(user, type, important = false) {
+  if (important) return true;
+  const cat = categoryOf(type);
+  return cat === 'games' || notifyPrefsOf(user)[cat];
+}
+
 /** Email buttons that answer a game without signing in (valid until kick-off). */
 export function answerButtons(userId, event, { onlyOut = false } = {}) {
   const exp = new Date(event.startAt).getTime();
@@ -41,6 +66,7 @@ async function pool(items, size, fn) {
  * @param {object|string} [o.group] group doc or id (mute + per-group settings)
  * @param {(user) => ({ lines?: string[], buttons?: object[] })|false} [o.email]  per-recipient email content, false = no email
  * @param {boolean} [o.important]  changes/cancellations: also sent when the Stammspiel is muted
+ *                                 or the category is switched off, never held for the summary
  */
 export async function notify({ users, type, title, body = '', link = '', event, group, email, important = false }) {
   const ids = uniqIds(users);
@@ -55,14 +81,31 @@ export async function notify({ users, type, title, body = '', link = '', event, 
     ids.map((user) => ({ user, type, title, body, link, event: event?._id, group: groupId || undefined }))
   );
 
-  const reach = ids.filter((id) => important || !muted.has(id));
-
+  let reach = ids.filter((id) => important || !muted.has(id));
+  // Category switches only matter for "Fragen & Nachrichten" and "Neue Events".
+  const switchable = !important && categoryOf(type) !== 'games';
+  const canDigest = !important && DIGEST_TYPES.includes(type);
+  let prefsById = new Map();
+  if (reach.length && (switchable || (canDigest && email !== false))) {
+    const withPrefs = await User.find({ _id: { $in: reach } }).select('notifyPrefs').lean();
+    prefsById = new Map(withPrefs.map((u) => [String(u._id), u]));
+    reach = reach.filter((id) => categoryAllowed(prefsById.get(id), type, important));
+  }
   // Email
   if (email !== false && reach.length) {
-    const people = await User.find({ _id: { $in: reach }, emailNotifications: { $ne: false }, isActive: { $ne: false } })
+    const status = new Map();
+    let people = await User.find({ _id: { $in: reach }, emailNotifications: { $ne: false }, isActive: { $ne: false } })
       .select('name email')
       .lean();
-    const status = new Map();
+    if (canDigest) {
+      // These wait for the daily summary (services/digest.js).
+      people = people.filter((u) => {
+        if (!notifyPrefsOf(prefsById.get(String(u._id))).digest) return true;
+        if (typeof email === 'function' && email(u) === false) return false;
+        status.set(String(u._id), 'queued');
+        return false;
+      });
+    }
     await pool(people, 5, async (u) => {
       const extra = typeof email === 'function' ? email(u) : {};
       if (extra === false) return;
