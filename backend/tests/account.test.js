@@ -287,6 +287,7 @@ describe('email confirmation', () => {
       'emailVerified',
       'hasPassword',
       'name',
+      'notifyPrefs',
       'role',
       'sports',
     ]);

@@ -260,7 +260,6 @@ async function addMember(groupId, user) {
     title: `${displayName(user.name)} ist jetzt bei ${updated.name}`,
     link: `/stammspiel/${updated._id}`,
     group: updated,
-    email: false,
   });
   return updated;
 }

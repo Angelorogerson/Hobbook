@@ -190,7 +190,7 @@ test('search alert: saved from an empty search, then a new event there notifies'
   }).toPass({ timeout: 15000 })
 
   // Managed in the profile
-  await page.goto('/profil')
+  await page.goto('/profil/benachrichtigungen')
   await expect(page.getByRole('list', { name: 'Deine Such-Alarme' }).getByText(/Saarbrücken/)).toBeVisible()
 })
 
@@ -225,7 +225,7 @@ test('host again: the create form opens as a copy', async ({ page }) => {
 
 test('profile: calendar subscription and data download', async ({ page, request }) => {
   await loginFromStart(page, PLAYER)
-  await page.goto('/profil')
+  await page.goto('/profil/benachrichtigungen')
   await expect(page.getByRole('heading', { name: 'Kalender-Abo' })).toBeVisible()
   await page.getByRole('button', { name: 'Kalender-Link anzeigen' }).click()
   const field = page.getByLabel('Dein Kalender-Link')
@@ -238,6 +238,7 @@ test('profile: calendar subscription and data download', async ({ page, request 
   // The seeded player is in the Munich volleyball game.
   expect(ics).toContain('Volleyball am Isarstrand')
 
+  await page.goto('/profil/konto')
   // The export arrives as a file. A real browser download leaves this Edge channel unable to
   // close its context cleanly, so the file hand-over is recorded instead of written to disk.
   await page.evaluate(() => {

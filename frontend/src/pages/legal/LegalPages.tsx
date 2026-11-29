@@ -78,6 +78,16 @@ export function PrivacyPage() {
         <li>Wenn du Push aktivierst: die technische Push-Adresse deines Browsers (keine Telefonnummer).</li>
         <li>Ob und wann du deine E-Mail-Adresse bestätigt hast.</li>
         <li>
+          Deine Einstellungen zu Benachrichtigungen (Fragen &amp; Nachrichten, Neue Events, tägliche Zusammenfassung).
+          Ist die Zusammenfassung an, merken wir uns, welche weniger dringenden Nachrichten noch per E-Mail ausstehen
+          und wann wir dir zuletzt eine Zusammenfassung geschickt haben.
+        </li>
+        <li>
+          Technische Fehler in der App oder auf dem Server: Fehlermeldung, betroffene Seite (ohne Suchparameter),
+          App-Version und Browserkennung – ohne Konto, E-Mail-Adresse oder Eingaben. Diese Einträge löschen wir
+          automatisch nach 30 Tagen.
+        </li>
+        <li>
           Wenn du einem Stammspiel über den Einladungslink nur mit Name und E-Mail-Adresse beitrittst, legen wir damit
           ein Konto ohne Passwort für dich an. Stadt und Sportart übernehmen wir vom Stammspiel; du kannst beides im
           Profil ändern.
@@ -96,7 +106,7 @@ export function PrivacyPage() {
       <p>
         Wir schreiben dir nur zu Spielen, bei denen du Mitglied oder angemeldet bist: Einladung, eine Erinnerung, wenn
         du noch nicht geantwortet hast, ob das Spiel stattfindet, eine Erinnerung kurz vorher, sowie Absagen und
-        Änderungen. Keine Werbung, keine Newsletter. E-Mails schaltest du im <Link to="/profil#benachrichtigungen">Profil</Link>{' '}
+        Änderungen. Keine Werbung, keine Newsletter. E-Mails schaltest du im <Link to="/profil/benachrichtigungen">Profil</Link>{' '}
         ab, einzelne Stammspiele schaltest du auf ihrer Seite oder über den Link in jeder E-Mail stumm. Die Knöpfe in
         E-Mails („Ich bin dabei“) enthalten einen signierten Link, der nur für dich und nur bis zum Spielbeginn gilt.
       </p>
@@ -115,7 +125,7 @@ export function PrivacyPage() {
       </p>
       <h2>Deine Daten herunterladen</h2>
       <p>
-        Im <Link to="/profil">Profil</Link> unter „Deine Daten“ kannst du jederzeit eine Kopie der Daten herunterladen,
+        Im <Link to="/profil/konto">Profil unter „Konto“</Link> bei „Deine Daten“ kannst du jederzeit eine Kopie der Daten herunterladen,
         die wir zu deinem Konto gespeichert haben.
       </p>
       <h2>Verlässlichkeit</h2>
@@ -184,7 +194,7 @@ export function PrivacyPage() {
       </p>
       <h2>Löschung</h2>
       <p>
-        Du kannst dein Konto jederzeit im <Link to="/profil">Profil</Link> löschen. Deine anstehenden Events mit
+        Du kannst dein Konto jederzeit im <Link to="/profil/konto">Profil unter „Konto“</Link> löschen. Deine anstehenden Events mit
         Anmeldungen werden dann abgesagt. Organisierst du ein Stammspiel, übernimmt es dein Co-Host; ohne Co-Host endet
         es und der offene Termin wird abgesagt. Deine Zusagen, Antworten, Mitgliedschaften und Benachrichtigungen werden
         gelöscht, frei werdende Plätze gehen an die Warteliste. Auch deine Fragen und Infos unter Events, deine

@@ -77,12 +77,12 @@ async function sendNotices({ event, hosts, comment, authorId, authorIsHost }) {
       // People who asked but have not joined would otherwise never hear the answer.
       const told = new Set(users);
       const others = (await askers()).filter((id) => !told.has(id));
-      await notify({ ...base, users: others, type: 'comment', title: `Antwort zu „${event.title}“`, email: false });
+      await notify({ ...base, users: others, type: 'comment', title: `Antwort zu „${event.title}“` });
     } else if (authorIsHost) {
-      await notify({ ...base, users: await askers(), type: 'comment', title: `Antwort zu „${event.title}“`, email: false });
+      await notify({ ...base, users: await askers(), type: 'comment', title: `Antwort zu „${event.title}“` });
     } else {
       const users = [...hosts].filter((id) => id !== authorId);
-      await notify({ ...base, users, type: 'comment', title: `Neue Frage zu „${event.title}“`, email: false });
+      await notify({ ...base, users, type: 'comment', title: `Neue Frage zu „${event.title}“` });
     }
   } catch (err) {
     console.error('Benachrichtigung zu Kommentar fehlgeschlagen', err);

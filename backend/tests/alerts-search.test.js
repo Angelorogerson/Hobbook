@@ -145,6 +145,8 @@ describe('search alerts: notices for new events', () => {
     await addAlert(otherSport, { city: 'Kaiserslautern', sport: 'football' });
     await addAlert(inactive, { city: 'Kaiserslautern' });
     await User.updateOne({ _id: inactive.user._id }, { $set: { isActive: false } });
+    // Immediate emails (the daily summary is tested in notify-prefs.test.js)
+    await User.updateOne({ _id: fan.user._id }, { $set: { 'notifyPrefs.digest': false } });
 
     const event = await createEvent(creator, {
       title: 'Körbe werfen',

@@ -62,6 +62,15 @@ test.describe('accessibility', () => {
     expect(await seriousViolations(page)).toEqual([])
   })
 
+  test('profile pages', async ({ page }) => {
+    await loginFromStart(page, ORGANIZER)
+    for (const path of ['/profil', '/profil/benachrichtigungen', '/profil/konto']) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      expect(await seriousViolations(page)).toEqual([])
+    }
+  })
+
   test('create event form', async ({ page }) => {
     await loginFromStart(page, ORGANIZER)
     await page.goto('/events/neu')

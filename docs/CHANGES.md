@@ -1,3 +1,13 @@
+# Changes: stability, event page, notifications, profile (2026-11-29)
+
+Branch `feature/level-up-3-6` (builds on `feature/never-empty-quick-join`).
+
+- **Stability and operations (3):** an error boundary replaces blank screens with a "Neu laden" page; crashes in the browser (`utils/reportError.ts`) and 5xx errors on the server are grouped in `ErrorReport` (30-day TTL, no personal data) and listed under Moderation → "Fehler" (`/admin/fehler`). Real PNG app icons, an install hint on the start page for phones, page titles via `usePageTitle`, and an `e2e` job in CI. A chunk-load error after a deploy reloads the page once.
+- **Event page and form (5):** fixed order (status and main action, facts, description, "Mitbringen", "Fragen & Infos", participants); host actions in one "Verwalten" menu on phones and as a visible group on desktop; "Melden" next to Teilen and In Kalender. Code split into `components/events/detail/*` and `components/events/form/*` without behaviour change (669 → 314 and 1,049 → 396 lines).
+- **Notifications (6):** three categories – "Meine Spiele" (always on), "Fragen & Nachrichten", "Neue Events" – switch email and push per category; the in-app list stays complete. Less urgent emails (questions, answers, new members, search alerts) arrive as one daily summary (07:00–21:00 Berlin, at most every 20 h; `services/digest.js`, job step `digests`), unless switched off. Questions, answers and new members now also reach email this way. A small card offers push once someone has a game coming up.
+- **Profile (4):** three pages with tabs – Profil (`/profil`), Benachrichtigungen (`/profil/benachrichtigungen`), Konto (`/profil/konto`). `/profil#benachrichtigungen` from older emails redirects.
+- **Tests:** backend `errors.test.js`, `notify-prefs.test.js`; frontend tests for the error boundary, error reporting, install hint, admin errors, manage menu, form titles, profile split and push offer; E2E specs updated for the profile pages, accessibility checks for them added.
+
 # Changes: never empty, and joining in 20 seconds (2026-11-27)
 
 Branch `feature/never-empty-quick-join`.

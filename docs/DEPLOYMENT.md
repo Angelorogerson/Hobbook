@@ -131,3 +131,18 @@ Nothing in the code is tied to these providers. The API is a plain Node.js serve
 - The imprint and privacy texts describe what the code does. They are not legal advice.
 - The privacy page names Cloudflare, Render and MongoDB Atlas. Update `frontend/src/pages/legal/LegalPages.tsx` if you host elsewhere.
 - Donations to a private person can have tax consequences. Check this before enabling the support link.
+
+## Keep the API awake (optional, free)
+
+The free Render instance sleeps after about 15 minutes without requests, and the first visit then takes up to a minute. A free external cron keeps it awake:
+
+1. Create a free account at cron-job.org and click "Create cronjob".
+2. Title "Hobbook keep-awake", URL `https://hobbook.onrender.com/health`, method GET.
+3. Schedule every 10 minutes (crontab `*/10 * * * *`), timeout 30 s.
+4. Turn on "Notify on failure". `/health` answers 503 when the database is down, so you also learn about database problems.
+
+Check Render's free-tier terms before relying on this; the free hours per month are limited.
+
+## Error reports
+
+Crashes in the app and server errors appear under Moderation → "Fehler". To see which version an error came from, set `VITE_RELEASE` (e.g. the commit) in the Cloudflare build variables.

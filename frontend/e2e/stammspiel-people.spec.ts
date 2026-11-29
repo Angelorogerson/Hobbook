@@ -25,6 +25,7 @@ test('a newcomer joins from an invite link with name and email only', async ({ p
   await page.goto('/profil')
   await expect(page.getByLabel('Stadt')).toHaveValue('Kaiserslautern')
   await expect(page.getByRole('checkbox', { name: /Basketball/ })).toBeChecked()
+  await page.goto('/profil/konto')
   await expect(page.getByRole('heading', { name: 'Passwort festlegen' })).toBeVisible()
 
   // Later visits: sign in with a link from an email instead of a password.
