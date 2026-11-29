@@ -18,6 +18,7 @@ import calendarRoutes from './routes/calendarRoutes.js';
 import placeRoutes from './routes/placeRoutes.js';
 import errorRoutes from './routes/errorRoutes.js';
 import { SPORTS } from './config/sports.js';
+import { recordServerError } from './services/errorReports.js';
 
 // Legacy venue/booking/favorite routes are intentionally not mounted: the product
 // is a free community-events platform (see docs/LEGACY_CLEANUP.md).
@@ -91,7 +92,10 @@ export function createApp() {
     }
 
     const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
-    if (status >= 500) console.error(err);
+    if (status >= 500) {
+      console.error(err);
+      recordServerError(err, req);
+    }
     const expose = process.env.NODE_ENV === 'development' || status < 500;
     return res.status(status).json({
       message: expose ? err.message || 'Fehler' : 'Interner Serverfehler',

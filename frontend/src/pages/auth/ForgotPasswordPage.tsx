@@ -5,10 +5,12 @@ import { AlertTriangle, MailCheck } from 'lucide-react'
 import { apiError } from '@/api/axiosInstance'
 import { requestPasswordReset } from '@/api/authApi'
 import './auth.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export default function ForgotPasswordPage() {
+  usePageTitle('Passwort vergessen')
   const location = useLocation()
   // The login page hands over what was already typed there.
   const prefill = (location.state as { email?: string } | null)?.email

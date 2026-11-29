@@ -55,6 +55,7 @@ import '@/components/series/series.css'
 import { SwapIcon, useFlash } from '@/components/ui/SwapIcon'
 import { celebrate } from '@/utils/celebrate'
 import './GroupPage.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** The line people paste into their WhatsApp group: date, count, status, link. */
 export function whatsappStatus(g: Group, e: SportEvent | null | undefined) {
@@ -80,6 +81,7 @@ export default function GroupPage() {
   const viewerId = authState.user?._id
 
   const [group, setGroup] = useState<Group | null>(null)
+  usePageTitle(group?.name)
   const [error, setError] = useState<{ message: string; status?: number } | null>(null)
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<'skip' | 'end' | 'leave' | null>(null)

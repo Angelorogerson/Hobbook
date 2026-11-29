@@ -1,0 +1,50 @@
+/* Shown in the page area instead of a blank screen when a page crashes */
+.error-fallback {
+  max-width: 34rem;
+  margin-inline: auto;
+  padding-block: var(--space-10, 48px);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+.error-fallback-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+.error-fallback-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+}
+.error-fallback-text {
+  color: var(--c-text-muted);
+}
+.error-fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.error-fallback-actions .btn {
+  text-decoration: none;
+}
+.error-fallback-details {
+  width: 100%;
+  text-align: left;
+  font-size: var(--text-sm);
+  color: var(--c-text-subtle);
+}
+.error-fallback-details pre {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--c-surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

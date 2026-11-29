@@ -5,6 +5,7 @@ import { useAuthContext } from '@/store/AuthContext'
 import { apiError } from '@/api/axiosInstance'
 import { requestLoginLink } from '@/api/authApi'
 import './auth.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface FromState {
   from?: string
@@ -26,6 +27,7 @@ export const resumeState = (intent?: string) =>
   intent === 'join' || intent === 'report' || intent === 'save' || intent === 'group' ? { resume: intent } : undefined
 
 export default function LoginPage() {
+  usePageTitle('Anmelden')
   const navigate = useNavigate()
   const location = useLocation()
   const state = (location.state || {}) as FromState

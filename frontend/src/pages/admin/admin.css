@@ -39,6 +39,34 @@
 .admin-feedback-page {
   overflow-wrap: anywhere;
 }
+/* Error reports: long messages and stacks wrap, never scroll the page sideways */
+.admin-error-message {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.admin-error-meta {
+  overflow-wrap: anywhere;
+}
+.admin-error-details summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--c-text-muted);
+}
+.admin-error-details .admin-meta {
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.admin-error-stack {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  max-height: 18rem;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--c-surface-2);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .admin-actions,
 .admin-row-actions {
   display: flex;

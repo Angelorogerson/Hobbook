@@ -15,6 +15,9 @@ export default function AdminNav() {
       <NavLink to="/admin/feedback" className={({ isActive }) => `tab${isActive ? ' tab-active' : ''}`}>
         Feedback
       </NavLink>
+      <NavLink to="/admin/fehler" className={({ isActive }) => `tab${isActive ? ' tab-active' : ''}`}>
+        Fehler
+      </NavLink>
     </nav>
   )
 }

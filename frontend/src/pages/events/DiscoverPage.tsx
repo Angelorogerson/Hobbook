@@ -13,6 +13,7 @@ import { distanceKm } from '@/utils/geo'
 import { prefersReducedMotion, scrollBehavior } from '@/utils/motion'
 import RollingNumber from '@/components/ui/RollingNumber'
 import './DiscoverPage.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface Props {
   initialView: 'list' | 'map'
@@ -103,6 +104,7 @@ export default function DiscoverPage({ initialView }: Props) {
           ? `in deiner Nähe (${NEAR_RADIUS_KM} km)`
           : 'überall',
   ].join(' ')
+  usePageTitle(d.filters.city ? heading : 'Entdecken')
 
   return (
     <div className={`discover discover--${view}`}>

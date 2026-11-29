@@ -8,10 +8,12 @@ import { useAuthContext } from '@/store/AuthContext'
 import LoadingSpinner from '@/components/common/LoadingSpinner'
 import './auth.css'
 import DrawnCheck from '@/components/ui/DrawnCheck'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 type Status = 'working' | 'done' | 'failed'
 
 export default function VerifyEmailPage() {
+  usePageTitle('E-Mail bestätigen')
   const { token } = useParams()
   const { authState, refreshUser } = useAuthContext()
   const [status, setStatus] = useState<Status>(isLinkToken(token) ? 'working' : 'failed')

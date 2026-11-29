@@ -5,6 +5,7 @@ import DrawnCheck from '@/components/ui/DrawnCheck'
 import { FEEDBACK_KINDS, sendFeedback, type FeedbackKind } from '@/api/feedbackApi'
 import { apiError } from '@/api/axiosInstance'
 import './FeedbackPage.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const MIN = 5
 const MAX = 2000
@@ -19,6 +20,7 @@ export function fromPath(state: unknown): string {
 
 /** /feedback: a short message to the people who run Hobbook. Works without an account. */
 export default function FeedbackPage() {
+  usePageTitle('Feedback geben')
   const location = useLocation()
   const page = fromPath(location.state)
 

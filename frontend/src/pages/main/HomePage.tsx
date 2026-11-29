@@ -7,6 +7,8 @@ import AnswerCard from '@/components/series/AnswerCard'
 import { formatShortWhen } from '@/utils/format'
 import { apiError } from '@/api/axiosInstance'
 import { useAuthContext } from '@/store/AuthContext'
+import { usePageTitle } from '@/hooks/usePageTitle'
+import InstallHint from '@/components/layout/InstallHint'
 import EventCard from '@/components/events/EventCard'
 import SportIcon from '@/components/ui/SportIcon'
 import { EmptyState, EventCardSkeleton } from '@/components/ui/DataPieces'
@@ -21,6 +23,7 @@ const byStart = (a: SportEvent, b: SportEvent) => a.startAt.localeCompare(b.star
  * near me, and one obvious way to start something.
  */
 export default function HomePage() {
+  usePageTitle('Start')
   const { authState } = useAuthContext()
   const user = authState.user
   const firstName = user?.name?.split(' ')[0] || ''
@@ -84,6 +87,8 @@ export default function HomePage() {
           </Link>
         </div>
       </header>
+
+      <InstallHint />
 
       {groups.length > 0 && (
         <section className="home-section home-week" aria-labelledby="home-week">

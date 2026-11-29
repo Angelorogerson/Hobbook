@@ -11,11 +11,13 @@ import { useToast } from '@/components/ui/Toast'
 import { formatDateTime } from '@/utils/format'
 import AdminNav from './AdminNav'
 import './admin.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const STATUS_TEXT: Record<FeedbackStatus, string> = { open: 'Offen', done: 'Erledigt' }
 
 /** /admin/feedback: what people wrote to the operators. */
 export default function AdminFeedbackPage() {
+  usePageTitle('Feedback · Moderation')
   const [status, setStatus] = useState<FeedbackStatus>('open')
   const [items, setItems] = useState<FeedbackItem[] | null>(null)
   const [loadError, setLoadError] = useState('')
