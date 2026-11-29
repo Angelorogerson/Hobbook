@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { AlertTriangle } from 'lucide-react'
 import './legal.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /**
  * Operator details come from build-time environment variables (see .env.example),
@@ -37,6 +38,7 @@ function OperatorBlock() {
 }
 
 export function PrivacyPage() {
+  usePageTitle('Datenschutz')
   return (
     <div className="page page--narrow legal">
       <h1 className="page-title">Datenschutz</h1>
@@ -194,6 +196,7 @@ export function PrivacyPage() {
 }
 
 export function ImprintPage() {
+  usePageTitle('Impressum')
   return (
     <div className="page page--narrow legal">
       <h1 className="page-title">Impressum</h1>
@@ -215,6 +218,7 @@ export function ImprintPage() {
 }
 
 export function AboutPage() {
+  usePageTitle('So funktioniert Hobbook')
   return (
     <div className="page page--narrow legal">
       <h1 className="page-title">So funktioniert Hobbook</h1>
@@ -278,6 +282,7 @@ export function AboutPage() {
 }
 
 export function RulesPage() {
+  usePageTitle('Community-Regeln')
   return (
     <div className="page page--narrow legal">
       <h1 className="page-title">Community-Regeln</h1>

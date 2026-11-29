@@ -15,6 +15,7 @@ import ConfirmDialog from '@/components/common/ConfirmDialog'
 import './MyEventsPage.css'
 import { Presence } from '@/hooks/usePresence'
 import RollingNumber from '@/components/ui/RollingNumber'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 type Tab = 'created' | 'joined' | 'saved'
 
@@ -27,6 +28,7 @@ const TABS: { key: Tab; label: string }[] = [
 const isUpcoming = (e: SportEvent) => e.status === 'open' || e.status === 'full'
 
 export default function MyEventsPage() {
+  usePageTitle('Meine Events')
   const [tab, setTab] = useState<Tab>('created')
   // 27 · The selected marker slides to the chosen tab (measured, transform only)
   const tabsRef = useRef<HTMLDivElement>(null)

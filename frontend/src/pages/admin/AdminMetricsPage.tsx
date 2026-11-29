@@ -5,11 +5,13 @@ import { apiError } from '@/api/axiosInstance'
 import LoadingSpinner from '@/components/common/LoadingSpinner'
 import AdminNav from './AdminNav'
 import './admin.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const pct = (v: number | null, unit = '%') => (v === null ? '–' : `${String(v).replace('.', ',')} ${unit}`)
 
 /** The pilot's success numbers (docs/product/NEXT_BIG_IMPROVEMENT.md §9), last 28 days. */
 export default function AdminMetricsPage() {
+  usePageTitle('Kennzahlen · Moderation')
   const [m, setM] = useState<PilotMetrics | null>(null)
   const [error, setError] = useState('')
 

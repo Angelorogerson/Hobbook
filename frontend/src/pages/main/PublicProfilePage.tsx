@@ -12,6 +12,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import SportIcon from '@/components/ui/SportIcon'
 import { sportLabel } from '@/constants/sports'
 import './PublicProfilePage.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Facts, not ratings: how many games, how many attended, how many late cancellations. */
 export function ReliabilityFacts({ r, self = false }: { r: Reliability; self?: boolean }) {
@@ -48,6 +49,7 @@ export function ReliabilityFacts({ r, self = false }: { r: Reliability; self?: b
 export default function PublicProfilePage() {
   const { id = '' } = useParams<{ id: string }>()
   const [profile, setProfile] = useState<PublicProfile | null>(null)
+  usePageTitle(profile?.displayName)
   const [error, setError] = useState<{ message: string; status?: number } | null>(null)
   const [reporting, setReporting] = useState(false)
   const { authState } = useAuthContext()

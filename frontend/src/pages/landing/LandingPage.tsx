@@ -26,6 +26,7 @@ import { CitySearch, DISCOVER, WordRoller, useActiveStep, useDrift, useKickoff, 
 import { useOnChange, usePrevious } from '@/hooks/useOnChange'
 import { MOTION } from '@/utils/motion'
 import './landing.css'
+import { DEFAULT_TITLE } from '@/hooks/usePageTitle'
 
 // Ends on the general word, so the sentence settles on "Sport in deiner Nähe".
 const ROLLER_WORDS = ['Fußball', 'Basketball', 'Laufen', 'Sport']
@@ -64,6 +65,7 @@ export default function LandingPage() {
   const { events, loading, failed } = useLandingEvents()
   useRevealReady()
   const pageRef = useRevealScope<HTMLDivElement>()
+  useEffect(() => void (document.title = DEFAULT_TITLE), [])
 
   // Warm up the Discover chunk so the first tap into the app feels instant.
   useEffect(() => {

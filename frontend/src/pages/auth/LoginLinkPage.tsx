@@ -7,6 +7,7 @@ import { consumeLoginLink, isLinkToken } from '@/api/authApi'
 import { useAuthContext } from '@/store/AuthContext'
 import LoadingSpinner from '@/components/common/LoadingSpinner'
 import './auth.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Only paths inside the app: never another site. */
 export function safeNextPath(next: string | null): string {
@@ -16,6 +17,7 @@ export function safeNextPath(next: string | null): string {
 }
 
 export default function LoginLinkPage() {
+  usePageTitle('Anmelden')
   const { token } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()

@@ -12,6 +12,7 @@ import { celebrate } from '@/utils/celebrate'
 import { sportColor } from '@/constants/sports'
 import { MOTION } from '@/utils/motion'
 import './auth.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** The Stammspiel behind an invite or Stammspiel path, if any ("/s/uniplatz", "/stammspiel/:id"). */
 export const groupKeyFrom = (path: string) => path.match(/^\/(?:s|stammspiel)\/([A-Za-z0-9]{6,24})\/?$/)?.[1] ?? null
@@ -22,6 +23,7 @@ export const groupKeyFrom = (path: string) => path.match(/^\/(?:s|stammspiel)\/(
  * they were headed, and what they started there (join, save …) completes by itself.
  */
 export default function WelcomePage() {
+  usePageTitle('Willkommen')
   const navigate = useNavigate()
   const location = useLocation()
   const state = (location.state || {}) as { from?: string; intent?: string }

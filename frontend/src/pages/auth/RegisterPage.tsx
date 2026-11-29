@@ -5,6 +5,7 @@ import { useAuthContext } from '@/store/AuthContext'
 import { apiError } from '@/api/axiosInstance'
 import { INTENT_TEXT } from './LoginPage'
 import './auth.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function validateRegistration(v: { name: string; email: string; password: string; confirm: string; age: boolean }) {
   const e: Record<string, string> = {}
@@ -17,6 +18,7 @@ export function validateRegistration(v: { name: string; email: string; password:
 }
 
 export default function RegisterPage() {
+  usePageTitle('Konto erstellen')
   const navigate = useNavigate()
   const location = useLocation()
   const state = (location.state || {}) as { from?: string; intent?: string }

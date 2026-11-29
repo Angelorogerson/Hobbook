@@ -9,11 +9,13 @@ import LoadingSpinner from '@/components/common/LoadingSpinner'
 import { formatDateTime } from '@/utils/format'
 import AdminNav from './AdminNav'
 import './admin.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const reasonLabel = (k: string) => REPORT_REASONS.find((r) => r.key === k)?.label || k
 const STATUS_TEXT: Record<ReportStatus, string> = { open: 'Offen', resolved: 'Erledigt', dismissed: 'Verworfen' }
 
 export default function AdminReportsPage() {
+  usePageTitle('Meldungen · Moderation')
   const [status, setStatus] = useState<ReportStatus>('open')
   const [reports, setReports] = useState<Report[] | null>(null)
   const [error, setError] = useState('')

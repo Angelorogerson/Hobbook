@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/Toast'
 import DrawnCheck from '@/components/ui/DrawnCheck'
 import { MOTION, prefersReducedMotion } from '@/utils/motion'
 import './auth.css'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export function validateNewPassword(password: string, confirm: string) {
   const e: { password?: string; confirm?: string } = {}
@@ -19,6 +20,7 @@ export function validateNewPassword(password: string, confirm: string) {
 }
 
 export default function ResetPasswordPage() {
+  usePageTitle('Neues Passwort')
   const { token } = useParams()
   const [done, setDone] = useState(false)
   const navigate = useNavigate()

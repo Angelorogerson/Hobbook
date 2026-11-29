@@ -12,8 +12,10 @@ import { formatEventDate } from '@/utils/format'
 import AdminNav from './AdminNav'
 import './admin.css'
 import { Presence } from '@/hooks/usePresence'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export default function AdminEventsPage() {
+  usePageTitle('Alle Events · Moderation')
   const [events, setEvents] = useState<SportEvent[] | null>(null)
   const [total, setTotal] = useState(0)
   const [error, setError] = useState('')
