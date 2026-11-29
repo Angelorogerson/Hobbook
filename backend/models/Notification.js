@@ -31,7 +31,8 @@ const notificationSchema = new mongoose.Schema(
     event: { type: mongoose.Schema.Types.ObjectId, ref: 'ConnectEvent' },
     group: { type: mongoose.Schema.Types.ObjectId, ref: 'Group' },
     readAt: { type: Date },
-    emailStatus: { type: String, enum: ['none', 'sent', 'failed', 'skipped'], default: 'none' },
+    // queued = waits for the daily summary email
+    emailStatus: { type: String, enum: ['none', 'sent', 'failed', 'skipped', 'queued'], default: 'none' },
     createdAt: { type: Date, default: Date.now, expires: 60 * 24 * 3600 },
   },
   { versionKey: false }

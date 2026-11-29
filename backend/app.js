@@ -16,6 +16,7 @@ import alertRoutes from './routes/alertRoutes.js';
 import feedbackRoutes from './routes/feedbackRoutes.js';
 import calendarRoutes from './routes/calendarRoutes.js';
 import placeRoutes from './routes/placeRoutes.js';
+import errorRoutes from './routes/errorRoutes.js';
 import { SPORTS } from './config/sports.js';
 
 // Legacy venue/booking/favorite routes are intentionally not mounted: the product
@@ -66,6 +67,7 @@ export function createApp() {
   app.use('/api/feedback', feedbackRoutes);
   app.use('/api/calendar', calendarRoutes);
   app.use('/api/places', placeRoutes);
+  app.use('/api/errors', errorRoutes);
 
   app.use((req, res) => res.status(404).json({ message: 'Route nicht gefunden' }));
 

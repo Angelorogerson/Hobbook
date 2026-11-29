@@ -9,6 +9,8 @@ import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
 import LoadingSpinner from './components/common/LoadingSpinner'
 import ServerWakeNotice from './components/layout/ServerWakeNotice'
+import ErrorBoundary from './components/layout/ErrorBoundary'
+import PushOffer from './components/layout/PushOffer'
 import { LoginPage, RegisterPage } from '@/pages/auth'
 import LandingPage from '@/pages/landing/LandingPage'
 import MyEventsPage from '@/pages/events/MyEventsPage'
@@ -38,6 +40,9 @@ const LoginLinkPage = lazy(() => import('@/pages/auth/LoginLinkPage'))
 const PosterPage = lazy(() => import('@/pages/events/PosterPage'))
 const FeedbackPage = lazy(() => import('@/pages/main/FeedbackPage'))
 const AdminFeedbackPage = lazy(() => import('@/pages/admin/AdminFeedbackPage'))
+const AdminErrorsPage = lazy(() => import('@/pages/admin/AdminErrorsPage'))
+const ProfileNotificationsPage = lazy(() => import('@/pages/main/ProfileNotificationsPage'))
+const AccountPage = lazy(() => import('@/pages/main/AccountPage'))
 
 export const DISCOVER_PATH = '/entdecken'
 
@@ -49,11 +54,14 @@ function Layout() {
     <div className={`app-shell${fullBleed ? ' app-shell--full' : ''}`}>
       <Navbar />
       <main id="main" className="app-main">
-        <Suspense fallback={<LoadingSpinner />}>
-          <div key={pathname} className="route">
-            <Outlet />
-          </div>
-        </Suspense>
+        <ErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<LoadingSpinner />}>
+            <div key={pathname} className="route">
+              <Outlet />
+            </div>
+          </Suspense>
+        </ErrorBoundary>
+        <PushOffer />
       </main>
       {!fullBleed && <Footer />}
     </div>
@@ -144,6 +152,8 @@ export default function App() {
                 <Route path="/events/:id/bearbeiten" element={<EventFormPage />} />
                 <Route path="/meine-events" element={<MyEventsPage />} />
                 <Route path="/profil" element={<ProfilePage />} />
+                <Route path="/profil/benachrichtigungen" element={<ProfileNotificationsPage />} />
+                <Route path="/profil/konto" element={<AccountPage />} />
                 <Route path="/benachrichtigungen" element={<NotificationsPage />} />
                 <Route path="/willkommen" element={<WelcomePage />} />
                 <Route path="/stammspiel/:groupId/bearbeiten" element={<EventFormPage />} />
@@ -155,6 +165,7 @@ export default function App() {
                 <Route path="/admin/events" element={<AdminEventsPage />} />
                 <Route path="/admin/kennzahlen" element={<AdminMetricsPage />} />
                 <Route path="/admin/feedback" element={<AdminFeedbackPage />} />
+                <Route path="/admin/fehler" element={<AdminErrorsPage />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

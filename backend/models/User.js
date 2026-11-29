@@ -48,6 +48,17 @@ const userSchema = new mongoose.Schema(
     ageConfirmedAt: { type: Date },
     // Emails for invites, decisions, reminders and changes (in-app notices always).
     emailNotifications: { type: Boolean, default: true },
+    // What to be told about beyond your own games (games are always on):
+    // questions = "Fragen & Nachrichten" (comments under events),
+    // newEvents = "Neue Events" (search alerts, new members of your Stammspiel).
+    // digest = less urgent emails come as one summary per day instead of one by one.
+    notifyPrefs: {
+      questions: { type: Boolean, default: true },
+      newEvents: { type: Boolean, default: true },
+      digest: { type: Boolean, default: true },
+    },
+    // When the last daily summary email went out.
+    lastDigestAt: { type: Date },
     // Web push subscriptions (one per browser/device). Private.
     pushSubscriptions: {
       type: [
