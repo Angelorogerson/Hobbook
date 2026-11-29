@@ -1,8 +1,30 @@
+/* DOM order is the phone order (top, action card, body); desktop puts the action card
+   and map into a sticky side column spanning both rows. */
 .event-detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
-  gap: var(--space-10);
+  grid-template-areas:
+    'top side'
+    'body side';
+  /* The side column's height goes to the body row, never between title and facts. */
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-10);
+  row-gap: 0;
   align-items: start;
+}
+.event-detail-top {
+  grid-area: top;
+  min-width: 0;
+}
+.event-detail-body {
+  grid-area: body;
+  min-width: 0;
+}
+.event-detail-side {
+  grid-area: side;
+}
+.event-detail-map {
+  margin-bottom: var(--space-8);
 }
 .event-detail-head {
   display: flex;
@@ -104,32 +126,28 @@
 .joined-note {
   font-weight: var(--weight-bold);
 }
-.manage-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-}
-.secondary-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  justify-content: center;
-  border-top: 1px solid var(--c-border);
-  padding-top: var(--space-3);
-}
 
 @media (max-width: 1024px) {
   .event-detail-grid {
     grid-template-columns: minmax(0, 1fr) 320px;
-    gap: var(--space-6);
+    column-gap: var(--space-6);
   }
 }
 @media (max-width: 860px) {
   .event-detail-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'top'
+      'side'
+      'body';
+    grid-template-rows: auto;
+    row-gap: var(--space-6);
   }
   .event-detail-side {
     position: static;
+  }
+  .event-detail-head {
+    margin-bottom: var(--space-4);
   }
   .event-detail-head {
     gap: var(--space-4);
