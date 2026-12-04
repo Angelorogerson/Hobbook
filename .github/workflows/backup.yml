@@ -14,18 +14,34 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
     steps:
+      # Without the secret there is nothing to back up: say so instead of failing every week.
+      - name: Check that MONGODB_URI is set
+        id: secret
+        run: |
+          if [ -z "$MONGODB_URI" ]; then
+            echo "::warning title=Backup skipped::Repository secret MONGODB_URI is not set (Settings → Secrets and variables → Actions)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+        working-directory: .
       - uses: actions/checkout@v4
+        if: steps.secret.outputs.ready == 'true'
       - uses: actions/setup-node@v4
+        if: steps.secret.outputs.ready == 'true'
         with:
           node-version: 20
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci --omit=dev
+        if: steps.secret.outputs.ready == 'true'
       - run: node scripts/backup.js backup
-        env:
-          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        if: steps.secret.outputs.ready == 'true'
       - uses: actions/upload-artifact@v4
+        if: steps.secret.outputs.ready == 'true'
         with:
           name: hobbook-backup-${{ github.run_id }}
           path: backend/backup
