@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, Bookmark, CalendarPlus, CheckCircle2, Compass, Plus, Pencil, XCircle, Trash2, LogOut, Repeat, ArrowRight } from 'lucide-react'
 import { getMyGroups, rhythmText, type Group } from '@/api/groupApi'
 import { formatShortWhen } from '@/utils/format'
@@ -29,7 +29,9 @@ const isUpcoming = (e: SportEvent) => e.status === 'open' || e.status === 'full'
 
 export default function MyEventsPage() {
   usePageTitle('Meine Events')
-  const [tab, setTab] = useState<Tab>('created')
+  // /meine-events?tab=gemerkt opens the bookmarks (link from the start page)
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<Tab>(() => (params.get('tab') === 'gemerkt' ? 'saved' : 'created'))
   // 27 · The selected marker slides to the chosen tab (measured, transform only)
   const tabsRef = useRef<HTMLDivElement>(null)
   const [indicator, setIndicator] = useState<React.CSSProperties>({ opacity: 0 })

@@ -14,7 +14,7 @@ export async function loginFromStart(page: Page, who: { email: string; password:
   await page.goto('/login')
   await login(page, who)
   // '/' is the personal start page for signed-in users
-  await expect(page.getByRole('heading', { name: 'Deine nächsten Events' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeVisible()
 }
 
 /** Stub the backend geocoding proxy so tests never call Nominatim. */

@@ -138,6 +138,24 @@ describe('creating and joining a Stammspiel', () => {
     const joined = await api().post(`/api/groups/${g._id}/join`).set(p.auth);
     expect(joined.body.group.upcoming.counts.in).toBe(2);
   });
+
+  it('says on /groups/mine when the next game opens if none is open yet', async () => {
+    const org = await makeUser();
+    const later0 = await createGroup(org, { name: 'Später' });
+    await createGroup(org, { name: 'Jetzt offen' });
+    // "Diese Woche aussetzen": the open game is called off, the next one is a week later
+    await api().post(`/api/groups/${later0._id}/skip`).set(org.auth).expect(200);
+    const res = await api().get('/api/groups/mine').set(org.auth);
+    expect(res.status).toBe(200);
+    const later = res.body.groups.find((g) => g.name === 'Später');
+    const open = res.body.groups.find((g) => g.name === 'Jetzt offen');
+    expect(later.upcoming.status).toBe('cancelled');
+    const { startAt, opensAt } = later.nextPlanned;
+    expect(new Date(startAt).getTime() - new Date(opensAt).getTime()).toBe(5 * D);
+    expect(new Date(startAt).getTime()).toBeGreaterThan(Date.now() + 6 * D);
+    expect(open.upcoming).toBeTruthy();
+    expect(open.nextPlanned).toBeUndefined();
+  });
 });
 
 describe('the weekly loop (jobs)', () => {

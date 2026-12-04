@@ -73,7 +73,7 @@ test('forgotten password: email link sets a new password and signs in', async ({
   await page.getByLabel('Passwort wiederholen').fill('second-password-2')
   await page.getByRole('button', { name: 'Passwort speichern' }).click()
   // Signed in and on the personal start page
-  await expect(page.getByRole('heading', { name: 'Deine nächsten Events' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeVisible()
 
   const oldLogin = await request.post(`${API}/api/auth/login`, { data: { email, password: 'first-password-1' } })
   expect(oldLogin.status()).toBe(401)
@@ -103,7 +103,7 @@ test('feedback from a guest reaches the admin inbox', async ({ page }) => {
 
   await page.goto('/login')
   await login(page, ADMIN)
-  await expect(page.getByRole('heading', { name: 'Deine nächsten Events' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeVisible()
   await page.goto('/admin/feedback')
   const entry = page.getByText(text)
   await expect(entry).toBeVisible()

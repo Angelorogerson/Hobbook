@@ -199,6 +199,12 @@ export const getMyGroups = async (req, res) => {
       const s = await serializeGroup(g, req.user, { withEvents: false });
       const upcoming = await loadUpcoming(g._id);
       s.upcoming = upcoming ? serializeEvent(upcoming, { viewer: req.user, detail: false }) : null;
+      // When no game is open (none yet, or this week's was called off), say when
+      // the next one opens. The home page shows it in the week strip.
+      if (!upcoming || upcoming.status === 'cancelled') {
+        const occ = nextOccurrence(g, new Date());
+        if (occ) s.nextPlanned = { startAt: occ.startAt, opensAt: new Date(occ.startAt.getTime() - g.openDaysBefore * D) };
+      }
       return s;
     })
   );

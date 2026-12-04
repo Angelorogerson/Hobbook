@@ -109,16 +109,19 @@ export function EmptyState({
   title,
   children,
   action,
+  as: Heading = 'h2',
 }: {
   icon?: ReactNode
   title: string
   children?: ReactNode
   action?: ReactNode
+  /** Heading level: h3 when the empty state sits inside a section with its own h2. */
+  as?: 'h2' | 'h3'
 }) {
   return (
     <div className="state">
       {icon && <div className="state-icon">{icon}</div>}
-      <h2>{title}</h2>
+      <Heading>{title}</Heading>
       {children && <p>{children}</p>}
       {action}
     </div>

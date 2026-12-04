@@ -51,8 +51,9 @@ test.describe('public landing page', () => {
   test('signed-in users get their personal start page instead of the landing page', async ({ page }) => {
     await page.goto('/login')
     await login(page, PLAYER)
-    await expect(page.getByRole('heading', { name: 'Deine nächsten Events' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Events entdecken' }).first()).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Jetzt dran' })).toBeVisible()
+    await expect(page.getByRole('searchbox', { name: 'Was willst du spielen?' })).toBeVisible()
   })
 
   test('content is fully visible with reduced motion', async ({ browser }) => {

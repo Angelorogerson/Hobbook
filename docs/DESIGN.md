@@ -271,7 +271,7 @@ Fine details (13–30): rolling counts (spots, participants, results, tab counts
 
 ## 10. Stammspiel (weekly game) surfaces
 
-The answer card (`components/series/AnswerCard.tsx`, `series.css`) is shared by the event page, the Stammspiel page (`/stammspiel/:id`, invite link `/s/:code`) and Home ("Deine Woche").
+The answer card (`components/series/AnswerCard.tsx`, `series.css`) is shared by the event page, the Stammspiel page (`/stammspiel/:id`, invite link `/s/:code`) and Home ("Jetzt dran", see section 11).
 
 - **Status ribbon:** *Offen* (neutral, with deadline and countdown) → *Findet statt* (volt lime, ink text) or *Fällt aus* (danger soft, with the reason). One word decides; the reason follows.
 - **Attendance meter:** a fill for "dabei" and a marker at the minimum. The fill turns green once the minimum is reached. Exposed as `role="meter"` with a full sentence as `aria-valuetext`.
@@ -299,3 +299,22 @@ Under reduced motion the chip jumps, nothing travels or scales, and the ribbon a
 - **Email link pages** never act on open: the game, the current answer and two buttons, with the email's choice as the primary one.
 - **Welcome** (`/willkommen`): one card, two optional questions, "Weiter" plus a quiet "Überspringen".
 - **Members list:** host actions are text buttons ("Co-Host", "Übergeben", red "Entfernen"), each behind a confirm dialog; blocked people are listed separately with "Sperre aufheben".
+
+## 11. Signed-in home ("Sport-Cockpit", `/`)
+- **Order:** what needs you → what is next → what is on nearby. Head: a greeting that follows the time of day, today's date, the place (profile city → place last searched on this device → "überall", with "ändern"), and one search ("Was willst du spielen?" → Discover `?suche=`). "Event erstellen" is not repeated here because the navigation already has it.
+- **Jetzt dran** (`components/home/NowCards.tsx`): only things that need an answer, most urgent first, one main action each. The order is: moved-up spot (`PendingSpot`, also for one-off events), then Stammspiel games without your answer (compact `AnswerCard`, deadline with countdown), then unread messages (rolling count), then an unconfirmed email. An answered card stays for `--dur-8`, then leaves upwards. With nothing open you see "Alles erledigt."; the drawn check plays once per browser session.
+- **Als Nächstes** (`NextUp.tsx`, `WeekStrip.tsx`):
+  - One big card for your next game: live countdown ("in 2 Std. 15 Min.", "läuft gerade"), place with "Route", weather, avatars, your role and "Kalender".
+  - Below it, the next seven days as a tablist (arrow keys, Home/End) with sport-coloured dots. A hollow dot means a Stammspiel whose answers are not open yet ("Zusagen öffnen am …", from `nextPlanned` on `GET /api/groups/mine`).
+- **In deiner Nähe** (`NearbySection.tsx`):
+  - Quick filters: Alle · Heute · Morgen · Wochenende, plus your sports.
+  - A rolling count of matches and up to six cards, without anything already in your schedule. Your sports come first, with distance when the place is a position.
+  - With no matches: "Event erstellen" plus a search alert.
+- **Below:** "Gemerkt" (a swipeable rail, only if you have saved events) and "Stammspiele zum Mitmachen". On a first visit with no city, no sports and no plans, a card offers the 20-second setup (`/willkommen`).
+- **Robustness** (`pages/main/useHomeData.ts`):
+  - Each section loads, fails ("Erneut versuchen" for that section only) and refreshes on its own.
+  - Old cards stay visible, dimmed with `aria-busy`, while a filter loads.
+  - Your events and the Stammspiel games are merged and deduplicated by id. "Upcoming" means open or full **and** not over yet.
+  - Data refreshes when you return to the tab (after 60 s or more), and the countdowns tick every minute.
+- **Accessibility:** one h1, an h2 per section, empty states use h3 (`EmptyState as="h3"`), countdowns are not live regions, and the filter count is `aria-live="polite"`. Targets are at least 44 px.
+

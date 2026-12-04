@@ -1,249 +1,204 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarCheck, Compass, MapPin, Plus, RefreshCw, Repeat } from 'lucide-react'
-import { getMyEvents, listEvents, type SportEvent } from '@/api/eventApi'
-import { getMyGroups, listGroups, rhythmText, type Group } from '@/api/groupApi'
-import AnswerCard from '@/components/series/AnswerCard'
-import { formatShortWhen } from '@/utils/format'
-import { apiError } from '@/api/axiosInstance'
+import { useMemo, useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, MapPin, RefreshCw, Repeat, Search, Sparkles } from 'lucide-react'
+import { rhythmText } from '@/api/groupApi'
 import { useAuthContext } from '@/store/AuthContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import InstallHint from '@/components/layout/InstallHint'
+import { useUnreadCount } from '@/components/layout/NotificationBell'
+import NowCards from '@/components/home/NowCards'
+import NextUp from '@/components/home/NextUp'
+import WeekStrip from '@/components/home/WeekStrip'
+import NearbySection from '@/components/home/NearbySection'
 import EventCard from '@/components/events/EventCard'
 import SportIcon from '@/components/ui/SportIcon'
-import { EmptyState, EventCardSkeleton } from '@/components/ui/DataPieces'
-import { SPORTS, sportColor, sportLabel } from '@/constants/sports'
+import { sportLabel } from '@/constants/sports'
+import { placeFor, useHomeData, type NearbyWhen } from './useHomeData'
 import './HomePage.css'
 
-const isUpcoming = (e: SportEvent) => e.status === 'open' || e.status === 'full'
-const byStart = (a: SportEvent, b: SportEvent) => a.startAt.localeCompare(b.startAt)
+export function greeting(now: Date) {
+  const h = now.getHours()
+  if (h >= 5 && h < 11) return 'Guten Morgen'
+  if (h >= 11 && h < 17) return 'Hallo'
+  if (h >= 17 && h < 23) return 'Guten Abend'
+  return 'Noch wach'
+}
+
+function SectionError({ text, retry }: { text: string; retry: () => void }) {
+  return (
+    <div className="notice notice-danger" role="alert">
+      <div className="notice-body">
+        <p>{text}</p>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={retry}>
+          <RefreshCw size={14} aria-hidden="true" /> Erneut versuchen
+        </button>
+      </div>
+    </div>
+  )
+}
 
 /**
- * Personal start page for signed-in users: what is next for me, what is on
- * near me, and one obvious way to start something.
+ * Signed-in start page, a sports cockpit: first what needs you now, then
+ * what is next for you, then what is on nearby. Each section loads, fails and
+ * retries on its own.
  */
 export default function HomePage() {
   usePageTitle('Start')
+  const navigate = useNavigate()
   const { authState } = useAuthContext()
   const user = authState.user
   const firstName = user?.name?.split(' ')[0] || ''
-  const city = user?.city?.trim() || ''
-  const favourites = user?.sports?.length ? user.sports : []
+  const favourites = useMemo(() => user?.sports || [], [user?.sports])
+  const place = useMemo(() => placeFor(user?.city), [user?.city])
 
-  const [mine, setMine] = useState<SportEvent[] | null>(null)
-  const [nearby, setNearby] = useState<SportEvent[] | null>(null)
-  const [groups, setGroups] = useState<Group[]>([])
-  const [openGroups, setOpenGroups] = useState<Group[]>([])
-  const [error, setError] = useState('')
-  const [reload, setReload] = useState(0)
+  const [when, setWhen] = useState<NearbyWhen>('all')
+  const [sport, setSport] = useState('')
+  const [query, setQuery] = useState('')
+  const home = useHomeData({ place, favourites, when, sport })
+  const unread = useUnreadCount(true)
 
-  useEffect(() => {
-    let active = true
-    setError('')
-    Promise.all([
-      getMyEvents(),
-      listEvents({ city: city || undefined, limit: 12 }),
-      getMyGroups().catch(() => [] as Group[]),
-      city ? listGroups({ city, limit: 6 }).catch(() => [] as Group[]) : Promise.resolve([] as Group[]),
-    ])
-      .then(([my, list, myGroups, cityGroups]) => {
-        if (!active) return
-        setGroups(myGroups)
-        // Stammspiele nearby that you could join (not the ones you're already in).
-        const myGroupIds = new Set(myGroups.map((g) => g._id))
-        setOpenGroups(cityGroups.filter((g) => !myGroupIds.has(g._id)))
-        // Stammspiel games already sit in "Deine Woche".
-        const inWeek = new Set(myGroups.map((g) => g.upcoming?._id).filter(Boolean))
-        const next = [...my.created, ...my.joined].filter((e) => isUpcoming(e) && !inWeek.has(e._id)).sort(byStart)
-        setMine(next)
-        const mineIds = new Set(next.map((e) => e._id))
-        setNearby(list.events.filter((e) => !mineIds.has(e._id)).slice(0, 6))
-      })
-      .catch((err) => active && setError(apiError(err, 'Deine Startseite konnte nicht geladen werden.').message))
-    return () => {
-      active = false
-    }
-  }, [city, reload])
+  const scheduleLoading = !home.mine.loaded || !home.groups.loaded
+  const emailUnconfirmed = user?.emailVerified === false
+  const firstVisit =
+    !scheduleLoading && place.kind === 'none' && favourites.length === 0 && home.agenda.length === 0 && home.toAnswer.length === 0 && home.planned.length === 0
 
-  const loading = !error && (mine === null || nearby === null)
-  const discoverLink = city ? `/entdecken?stadt=${encodeURIComponent(city)}` : '/entdecken'
-  const sportChips = (favourites.length ? favourites : SPORTS.slice(0, 6).map((s) => s.key)).slice(0, 8)
+  const today = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }).format(home.now)
+  const placeText = place.kind === 'city' ? place.city : place.kind === 'near' ? 'in deiner Nähe' : 'überall'
+
+  const search = (ev: FormEvent) => {
+    ev.preventDefault()
+    const p = new URLSearchParams()
+    const q = query.trim()
+    if (q) p.set('suche', q.slice(0, 60))
+    if (place.kind === 'city') p.set('stadt', place.city)
+    const s = p.toString()
+    navigate(s ? `/entdecken?${s}` : '/entdecken')
+  }
 
   return (
     <div className="page home">
-      <header className="home-hero">
+      <header className="home-head">
         <div>
-          <h1 className="page-title">{firstName ? `Hi ${firstName}, Lust auf Sport?` : 'Lust auf Sport?'}</h1>
-          <p className="page-subtitle">
-            {city ? `Das läuft in ${city} – und das steht bei dir an.` : 'Das steht bei dir an – und das läuft gerade.'}
+          <h1 className="page-title">{firstName ? `${greeting(home.now)}, ${firstName}` : greeting(home.now)}</h1>
+          <p className="home-context">
+            <span>{today}</span>
+            <span aria-hidden="true">·</span>
+            <span className="home-place">
+              <MapPin size={14} aria-hidden="true" /> {placeText}
+            </span>
+            <Link to="/profil" className="home-place-edit" aria-label={`Ort ändern (aktuell: ${placeText})`}>
+              ändern
+            </Link>
           </p>
         </div>
-        <div className="home-hero-actions">
-          <Link to={discoverLink} className="btn btn-primary">
-            <Compass size={18} aria-hidden="true" /> Events entdecken
-          </Link>
-          <Link to="/events/neu" className="btn btn-secondary">
-            <Plus size={18} aria-hidden="true" /> Event erstellen
-          </Link>
-        </div>
+        <form role="search" className="home-search" onSubmit={search}>
+          <label htmlFor="home-q" className="sr-only">
+            Was willst du spielen?
+          </label>
+          <Search size={18} aria-hidden="true" className="home-search-icon" />
+          <input
+            id="home-q"
+            type="search"
+            className="input"
+            placeholder="Was willst du spielen?"
+            value={query}
+            maxLength={60}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button type="submit" className="btn btn-primary">
+            Suchen
+          </button>
+        </form>
       </header>
 
       <InstallHint />
 
-      {groups.length > 0 && (
-        <section className="home-section home-week" aria-labelledby="home-week">
-          <div className="home-section-head">
-            <h2 id="home-week">Deine Woche</h2>
+      {firstVisit && (
+        <section className="home-setup card card-pad m-enter" aria-labelledby="home-setup">
+          <Sparkles size={22} aria-hidden="true" className="home-setup-icon" />
+          <div>
+            <h2 id="home-setup">Richte Hobbook in 20 Sekunden ein</h2>
+            <p className="hint">Sag uns deine Stadt und deine Sportarten – dann siehst du hier zuerst, was bei dir läuft.</p>
           </div>
-          <ul className="home-week-list">
-            {groups.map((g, wi) => (
-              <li key={g._id} className="card card-pad week-card" style={{ ['--i' as string]: Math.min(wi, 5) }}>
-                <div className="week-card-head">
-                  <div>
-                    <Link to={`/stammspiel/${g._id}`} className="week-card-title">
-                      {g.name}
-                    </Link>
-                    <p className="hint">
-                      <Repeat size={12} aria-hidden="true" /> {rhythmText(g)} · {g.location.placeName}
-                    </p>
-                  </div>
-                  {g.upcoming && <span className="week-card-when num">{formatShortWhen(g.upcoming.startAt, g.upcoming.timezone)}</span>}
-                </div>
-                {g.upcoming ? (
-                  <AnswerCard
-                    compact
-                    event={g.upcoming}
-                    viewerId={user?._id}
-                    onChange={(e) => setGroups((list) => list.map((x) => (x._id === g._id ? { ...x, upcoming: { ...x.upcoming!, ...e } } : x)))}
-                  />
-                ) : (
-                  <p className="hint">Der nächste Termin öffnet bald – du bekommst Bescheid.</p>
-                )}
+          <Link to="/willkommen" className="btn btn-primary">
+            Jetzt einrichten
+          </Link>
+        </section>
+      )}
+
+      <section className="home-section home-now" aria-labelledby="home-now">
+        <div className="home-section-head">
+          <h2 id="home-now">Jetzt dran</h2>
+        </div>
+        {home.groups.error && <SectionError text={home.groups.error} retry={home.groups.reload} />}
+        <NowCards
+          loading={scheduleLoading && !home.mine.error && !home.groups.error}
+          toAnswer={home.toAnswer}
+          pending={home.pending}
+          unread={unread}
+          emailUnconfirmed={emailUnconfirmed}
+          viewerId={user?._id}
+          now={home.now}
+          onEvent={home.applyEvent}
+        />
+      </section>
+
+      <section className="home-section" aria-labelledby="home-next" aria-busy={scheduleLoading}>
+        <div className="home-section-head">
+          <h2 id="home-next">Als Nächstes</h2>
+          <Link to="/meine-events" className="home-more">
+            Alle meine Termine <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        {home.mine.error && <SectionError text={home.mine.error} retry={home.mine.reload} />}
+        <NextUp event={home.next} loading={scheduleLoading && !home.mine.error} now={home.now} />
+        {!scheduleLoading && (home.agenda.length > 0 || home.planned.length > 0) && (
+          <WeekStrip agenda={home.agenda} planned={home.planned} now={home.now} />
+        )}
+      </section>
+
+      <NearbySection
+        place={place}
+        sports={favourites.slice(0, 6)}
+        when={when}
+        sport={sport}
+        onWhen={setWhen}
+        onSport={setSport}
+        data={home.nearby.data}
+        error={home.nearby.error}
+        busy={home.nearby.busy}
+        reload={home.nearby.reload}
+      />
+
+      {home.saved.length > 0 && (
+        <section className="home-section" aria-labelledby="home-saved">
+          <div className="home-section-head">
+            <h2 id="home-saved">Gemerkt</h2>
+            <Link to="/meine-events?tab=gemerkt" className="home-more">
+              Alle gemerkten <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <ul className="home-rail">
+            {home.saved.slice(0, 8).map((e) => (
+              <li key={e._id}>
+                <EventCard event={e} />
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <nav className="home-sports" aria-label={favourites.length ? 'Deine Sportarten' : 'Beliebte Sportarten'}>
-        {sportChips.map((key) => (
-          <Link
-            key={key}
-            to={`/entdecken?sport=${key}${city ? `&stadt=${encodeURIComponent(city)}` : ''}`}
-            className="chip home-sport"
-            style={{ ['--sport-color' as string]: sportColor(key) }}
-          >
-            <SportIcon sport={key} size={16} /> {sportLabel(key)}
-          </Link>
-        ))}
-      </nav>
-
-      {error && (
-        <div className="notice notice-danger" role="alert">
-          <div className="notice-body">
-            <p>{error}</p>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setReload((n) => n + 1)}>
-              <RefreshCw size={14} aria-hidden="true" /> Erneut versuchen
-            </button>
-          </div>
-        </div>
-      )}
-
-      <section className="home-section" aria-labelledby="home-next">
-        <div className="home-section-head">
-          <h2 id="home-next">Deine nächsten Events</h2>
-          <Link to="/meine-events" className="home-more">
-            Alle ansehen <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-        {loading && (
-          <div className="home-grid" aria-hidden="true">
-            <EventCardSkeleton />
-            <EventCardSkeleton />
-          </div>
-        )}
-        {mine && mine.length === 0 && (
-          <EmptyState
-            icon={<CalendarCheck size={24} aria-hidden="true" />}
-            title="Noch nichts geplant."
-            action={
-              groups.length === 0 ? (
-                <Link to="/events/neu?woche=1" className="btn btn-secondary">
-                  <Repeat size={16} aria-hidden="true" /> Stammspiel anlegen
-                </Link>
-              ) : undefined
-            }
-          >
-            Such dir unten etwas aus und tippe auf „Mitmachen“. Spielt ihr jede Woche? Leg ein Stammspiel an – Hobbook fragt dann jede Woche, wer dabei ist.
-          </EmptyState>
-        )}
-        {mine && mine.length > 0 && (
-          <ul className="home-grid m-fade-in">
-            {mine.slice(0, 4).map((e) => (
-              <li key={e._id}>
-                <EventCard event={e} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="home-section" aria-labelledby="home-near">
-        <div className="home-section-head">
-          <h2 id="home-near">{city ? `Demnächst in ${city}` : 'Demnächst auf Hobbook'}</h2>
-          <Link to={discoverLink} className="home-more">
-            Mehr entdecken <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-        {!city && !loading && (
-          <p className="notice notice-info">
-            <MapPin size={18} aria-hidden="true" />
-            <span>
-              Trag deine Stadt im <Link to="/profil">Profil</Link> ein, dann siehst du hier zuerst, was bei dir in der Nähe läuft.
-            </span>
-          </p>
-        )}
-        {loading && (
-          <div className="home-grid" aria-hidden="true">
-            <EventCardSkeleton />
-            <EventCardSkeleton />
-          </div>
-        )}
-        {nearby && nearby.length === 0 && (
-          <EmptyState
-            icon={<Compass size={24} aria-hidden="true" />}
-            title={city ? `In ${city} ist gerade nichts geplant.` : 'Gerade ist nichts geplant.'}
-            action={
-              <Link to="/events/neu" className="btn btn-primary">
-                <Plus size={18} aria-hidden="true" /> Erstes Event starten
-              </Link>
-            }
-          >
-            Mach den Anfang – andere finden dein Event in Liste und Karte.
-          </EmptyState>
-        )}
-        {nearby && nearby.length > 0 && (
-          <ul className="home-grid m-fade-in">
-            {nearby.map((e) => (
-              <li key={e._id}>
-                <EventCard event={e} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {openGroups.length > 0 && (
+      {home.openGroups.data.length > 0 && place.kind !== 'none' && (
         <section className="home-section" aria-labelledby="home-groups">
           <div className="home-section-head">
-            <h2 id="home-groups">Stammspiele in {city}</h2>
-            <Link to={`/entdecken?stamm=1&stadt=${encodeURIComponent(city)}`} className="home-more">
+            <h2 id="home-groups">Stammspiele zum Mitmachen</h2>
+            <Link to={`/entdecken?stamm=1${place.kind === 'city' ? `&stadt=${encodeURIComponent(place.city)}` : ''}`} className="home-more">
               Alle ansehen <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-          <ul className="home-week-list m-fade-in">
-            {openGroups.map((g) => (
-              <li key={g._id}>
+          <ul className="home-week-list">
+            {home.openGroups.data.map((g, i) => (
+              <li key={g._id} className="m-enter" style={{ ['--i' as string]: Math.min(i, 5) }}>
                 <Link to={`/stammspiel/${g._id}`} className="card card-pad open-group">
                   <span className="open-group-sport">
                     <SportIcon sport={g.sport} size={14} /> {sportLabel(g.sport)}

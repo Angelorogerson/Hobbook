@@ -45,7 +45,7 @@ test('a newcomer joins from an invite link with name and email only', async ({ p
     .toBe(true)
   const url = new URL(link!)
   await page.goto(url.pathname + url.search)
-  await expect(page.getByRole('heading', { name: /Lust auf Sport/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Als Nächstes' })).toBeVisible()
 })
 
 test('someone with an account who uses the short form gets a link that finishes the join', async ({ page, request }) => {
