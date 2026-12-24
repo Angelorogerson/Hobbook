@@ -5,18 +5,21 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "hobbook",
   "compatibility_date": "2026-11-17",
-  // Adds link previews (Open Graph) for shared Stammspiel and event links; see worker/index.js.
+  // Handles app paths, 404s, link previews and the cron trigger; see worker/index.js.
   "main": "worker/index.js",
   "assets": {
     "directory": "./frontend/dist",
     "binding": "ASSETS",
-    // Unknown paths such as /events/123 return index.html so the React router can handle them.
-    "not_found_handling": "single-page-application",
-    // Only these paths go through the worker; everything else is served directly.
-    "run_worker_first": ["/s/*", "/stammspiel/*", "/events/*"]
+    // No file for this path: the worker decides between the app and a real 404.
+    "not_found_handling": "none"
+  },
+  "triggers": {
+    // Keeps the free API host awake and runs the jobs (needs the secret JOB_SECRET).
+    "crons": ["*/10 * * * *"]
   },
   "vars": {
-    // Public API base used for previews. Set to your Render URL, e.g. https://hobbook-api.onrender.com/api
-    "API_URL": ""
-  }
+    // Public API base, the same as VITE_API_URL in the frontend build.
+    "API_URL": "https://hobbook.onrender.com/api"
+  },
+  "observability": { "enabled": true }
 }

@@ -55,6 +55,21 @@
   width: 100%;
   max-width: 520px;
 }
+/* The demo stands beside the promise; every other part stays in the first column */
+@media (min-width: 1000px) {
+  .lp-hero-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    column-gap: var(--space-10);
+  }
+  .lp-hero-inner > * {
+    grid-column: 1;
+  }
+  .lp-hero-inner > .lp-hero-demo {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: center;
+  }
+}
 /* Hero sequence: kicker → headline → sub → search → actions, one after another */
 .reveal-ready .lp-in {
   --m-move: var(--move-4);

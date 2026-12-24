@@ -15,6 +15,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react'
+import DemoPanel from '@/components/demo/DemoPanel'
 import EventCard from '@/components/events/EventCard'
 import SportIcon from '@/components/ui/SportIcon'
 import { DateTile, EventCardSkeleton } from '@/components/ui/DataPieces'
@@ -112,6 +113,7 @@ export default function LandingPage() {
               <Plus size={18} aria-hidden="true" /> Event erstellen
             </Link>
           </div>
+          <DemoPanel className="lp-hero-demo lp-in" style={order(5)} />
         </div>
 
         {/* ── 2. The real product, right away ── */}

@@ -152,6 +152,8 @@ export default function EventComments({ eventId, isHost = false, closed = false 
 
       {closed ? (
         <p className="hint">Dieses Event ist schon länger vorbei. Hier kann nichts mehr geschrieben werden.</p>
+      ) : authState.user?.isDemo ? (
+        <p className="hint">In der Demo kannst du hier nur lesen.</p>
       ) : authState.isLoggedIn ? (
         <form className="comments-form" onSubmit={submit} noValidate>
           <div className="field">

@@ -15,40 +15,31 @@ import {
   Repeat,
   Send,
   SkipForward,
-  Star,
   Users,
   XCircle,
   Ban,
 } from 'lucide-react'
 import {
-  endGroup,
   getGroup,
   inviteUrl,
   joinGroup,
-  leaveGroup,
   muteGroup,
   remindNonResponders,
   rhythmText,
-  setCoHost,
-  skipNextGame,
-  removeMember,
-  transferGroup,
-  unblockMember,
   WEEKDAYS,
   type Group,
 } from '@/api/groupApi'
 import type { SportEvent } from '@/api/eventApi'
 import { apiError } from '@/api/axiosInstance'
 import { useAuthContext } from '@/store/AuthContext'
+import GroupDialogs, { type GroupDialog } from './GroupDialogs'
+import GroupMembers from './GroupMembers'
 import QuickJoin from '@/components/series/QuickJoin'
 import AnswerCard, { decisionLabel } from '@/components/series/AnswerCard'
 import LoadingSpinner from '@/components/common/LoadingSpinner'
-import ConfirmDialog from '@/components/common/ConfirmDialog'
 import { DateTile, EmptyState } from '@/components/ui/DataPieces'
-import { Avatar } from '@/components/ui/Avatar'
 import SportIcon from '@/components/ui/SportIcon'
 import { useToast } from '@/components/ui/Toast'
-import { Presence } from '@/hooks/usePresence'
 import { levelLabel, sportColor, sportLabel } from '@/constants/sports'
 import { formatEventDate, formatShortWhen, routeLink } from '@/utils/format'
 import '@/components/series/series.css'
@@ -84,9 +75,7 @@ export default function GroupPage() {
   usePageTitle(group?.name)
   const [error, setError] = useState<{ message: string; status?: number } | null>(null)
   const [busy, setBusy] = useState(false)
-  const [dialog, setDialog] = useState<'skip' | 'end' | 'leave' | null>(null)
-  const [memberAction, setMemberAction] = useState<{ kind: 'remove' | 'transfer'; id: string; name: string } | null>(null)
-  const [alsoBlock, setAlsoBlock] = useState(false)
+  const [dialog, setDialog] = useState<GroupDialog>(null)
   const arrival = (location.state as { created?: boolean; updated?: boolean; appliedToUpcoming?: boolean; resume?: string } | null) || {}
 
   useEffect(() => {
@@ -173,6 +162,7 @@ export default function GroupPage() {
       <header className="group-head">
         <p className="group-kicker">
           <SportIcon sport={group.sport} size={16} /> {sportLabel(group.sport)} · <Repeat size={14} aria-hidden="true" /> Stammspiel
+          {group.isDemo && <span className="badge badge-neutral">Beispiel</span>}
           {group.visibility === 'unlisted' && <span className="badge badge-neutral">Nur per Link</span>}
           {!group.active && <span className="badge badge-cancelled">Beendet</span>}
         </p>
@@ -396,80 +386,7 @@ export default function GroupPage() {
             </section>
           )}
 
-          {group.members && (
-            <section className="card card-pad group-members" aria-labelledby="members-title">
-              <h2 id="members-title" className="section-title">
-                Mitglieder <span className="num">{group.members.length}</span>
-              </h2>
-              <ul>
-                {group.members.map((m) => {
-                  const isCo = !!group.coHosts?.some((c) => c._id === m._id)
-                  const isOrg = m._id === group.organizer._id
-                  return (
-                    <li key={m._id}>
-                      <Avatar name={m.displayName} size="sm" />
-                      <Link to={`/leute/${m._id}`}>{m._id === viewerId ? 'Du' : m.displayName}</Link>
-                      {(isOrg || isCo) && (
-                        <span className="badge badge-neutral">
-                          <Star size={12} aria-hidden="true" /> {isOrg ? 'Orga' : 'Co-Host'}
-                        </span>
-                      )}
-                      {group.isHost && !isOrg && m._id !== viewerId && (
-                        <span className="member-actions">
-                          {group.isOrganizer && (
-                            <button
-                              type="button"
-                              className="link-btn"
-                              disabled={busy}
-                              onClick={() => act(() => setCoHost(group._id, m._id!, !isCo), isCo ? 'Co-Host entfernt' : 'Co-Host hinzugefügt')}
-                            >
-                              {isCo ? 'Co-Host entfernen' : 'Co-Host'}
-                            </button>
-                          )}
-                          {group.isOrganizer && (
-                            <button type="button" className="link-btn" onClick={() => setMemberAction({ kind: 'transfer', id: m._id!, name: m.displayName })}>
-                              Übergeben
-                            </button>
-                          )}
-                          {(!isCo || group.isOrganizer) && (
-                            <button
-                              type="button"
-                              className="link-btn danger-text"
-                              aria-label={`${m.displayName} entfernen`}
-                              onClick={() => {
-                                setAlsoBlock(false)
-                                setMemberAction({ kind: 'remove', id: m._id!, name: m.displayName })
-                              }}
-                            >
-                              Entfernen
-                            </button>
-                          )}
-                        </span>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          )}
-
-          {group.isHost && group.blocked && group.blocked.length > 0 && (
-            <section className="card card-pad group-members" aria-labelledby="blocked-title">
-              <h2 id="blocked-title" className="section-title">
-                Gesperrt <span className="num">{group.blocked.length}</span>
-              </h2>
-              <ul>
-                {group.blocked.map((b) => (
-                  <li key={b._id}>
-                    <Avatar name={b.displayName} size="sm" /> {b.displayName}
-                    <button type="button" className="link-btn" disabled={busy} onClick={() => act(() => unblockMember(group._id, b._id!), 'Sperre aufgehoben')}>
-                      Sperre aufheben
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <GroupMembers group={group} viewerId={viewerId} busy={busy} act={act} />
 
           {group.isMember && (
             <section className="card card-pad group-settings">
@@ -498,92 +415,7 @@ export default function GroupPage() {
         </aside>
       </div>
 
-      <Presence show={memberAction?.kind === 'remove'}>
-        {memberAction?.kind === 'remove' && (
-          <ConfirmDialog
-            title={`${memberAction.name} entfernen?`}
-            confirmLabel={alsoBlock ? 'Entfernen und sperren' : 'Entfernen'}
-            onClose={() => setMemberAction(null)}
-            onConfirm={async () => {
-              await act(() => removeMember(group._id, memberAction.id, alsoBlock), alsoBlock ? 'Entfernt und gesperrt' : 'Entfernt')
-              setMemberAction(null)
-            }}
-          >
-            <p>
-              {memberAction.name} ist dann nicht mehr Mitglied. Eine Zusage für den nächsten Termin entfällt, und jemand von der Warteliste rückt
-              nach. Die Person bekommt einen kurzen Hinweis in der App.
-            </p>
-            <label className="check-row">
-              <input type="checkbox" checked={alsoBlock} onChange={(e) => setAlsoBlock(e.target.checked)} />
-              Auch sperren (kann nicht wieder beitreten)
-            </label>
-          </ConfirmDialog>
-        )}
-      </Presence>
-      <Presence show={memberAction?.kind === 'transfer'}>
-        {memberAction?.kind === 'transfer' && (
-          <ConfirmDialog
-            title={`An ${memberAction.name} übergeben?`}
-            confirmLabel="Übergeben"
-            onClose={() => setMemberAction(null)}
-            onConfirm={async () => {
-              await act(() => transferGroup(group._id, memberAction.id), `${memberAction.name} organisiert jetzt das Stammspiel`)
-              setMemberAction(null)
-            }}
-          >
-            <p>
-              {memberAction.name} wird Organisator:in und bekommt Bescheid. Du bleibst als Co-Host dabei und kannst weiter erinnern und Termine
-              absagen.
-            </p>
-          </ConfirmDialog>
-        )}
-      </Presence>
-
-      <Presence show={dialog === 'skip'}>
-        {dialog === 'skip' && (
-          <ConfirmDialog
-            title="Diese Woche aussetzen?"
-            confirmLabel="Aussetzen"
-            onClose={() => setDialog(null)}
-            onConfirm={async () => {
-              await act(() => skipNextGame(group._id), 'Ausgesetzt. Alle, die zugesagt hatten, wissen Bescheid.')
-              setDialog(null)
-            }}
-          >
-            <p>Der nächste Termin fällt aus. Alle, die schon zugesagt haben, bekommen Bescheid. Danach geht es normal weiter.</p>
-          </ConfirmDialog>
-        )}
-      </Presence>
-      <Presence show={dialog === 'end'}>
-        {dialog === 'end' && (
-          <ConfirmDialog
-            title="Stammspiel beenden?"
-            confirmLabel="Beenden"
-            onClose={() => setDialog(null)}
-            onConfirm={async () => {
-              await act(() => endGroup(group._id), 'Das Stammspiel ist beendet.')
-              setDialog(null)
-            }}
-          >
-            <p>Es werden keine neuen Termine mehr geöffnet. Ein offener Termin wird abgesagt und alle bekommen Bescheid.</p>
-          </ConfirmDialog>
-        )}
-      </Presence>
-      <Presence show={dialog === 'leave'}>
-        {dialog === 'leave' && (
-          <ConfirmDialog
-            title="Stammspiel verlassen?"
-            confirmLabel="Verlassen"
-            onClose={() => setDialog(null)}
-            onConfirm={async () => {
-              await act(() => leaveGroup(group._id), 'Du bist nicht mehr dabei.')
-              setDialog(null)
-            }}
-          >
-            <p>Du bekommst keine Einladungen mehr. Hattest du für den nächsten Termin zugesagt, rückt jemand von der Warteliste nach.</p>
-          </ConfirmDialog>
-        )}
-      </Presence>
+      <GroupDialogs group={group} dialog={dialog} onClose={() => setDialog(null)} act={act} />
     </div>
   )
 }

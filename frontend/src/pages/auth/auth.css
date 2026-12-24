@@ -30,6 +30,9 @@
   font-size: var(--text-3xl);
   margin-bottom: var(--space-5);
 }
+.auth-card form .btn + .btn {
+  margin-top: var(--space-3);
+}
 .auth-switch {
   margin-top: var(--space-5);
   text-align: center;

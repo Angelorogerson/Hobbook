@@ -54,6 +54,7 @@ const EventCard = forwardRef<HTMLElement, Props>(function EventCard({ event, sel
           </span>
           {event.level !== 'all' && <span className="event-card-level">{levelLabel(event.level)}</span>}
           <span className="event-card-flags">
+            {event.isDemo && <span className="badge badge-neutral">Beispiel</span>}
             {event.status !== 'open' && <StatusBadge status={event.status} />}
             {event.series && (
               <span className="series-badge" title="Stammspiel: jede Woche">

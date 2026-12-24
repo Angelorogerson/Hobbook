@@ -216,6 +216,7 @@ export default function EventDetailPage() {
               canManage={canManage}
               isLoggedIn={authState.isLoggedIn}
               viewerId={authState.user?._id}
+              viewerIsDemo={authState.user?.isDemo}
               busy={busy}
               feedback={feedback}
               actionError={actionError}

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { AuthProvider } from '@/store/AuthContext'
 import { makeEvent } from '@/test/fixtures'
 
 const listEvents = vi.fn()
@@ -25,10 +26,12 @@ function Where() {
 const renderLanding = () =>
   render(
     <MemoryRouter initialEntries={['/']}>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="*" element={<Where />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </AuthProvider>
     </MemoryRouter>
   )
 

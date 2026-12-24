@@ -25,6 +25,8 @@ export interface Group {
   rsvpMode: RsvpMode
   visibility: EventVisibility
   active: boolean
+  /** Made up for the demo; shown with the label "Beispiel". */
+  isDemo?: boolean
   organizer: PublicPerson
   memberCount: number
   isMember: boolean

@@ -4,6 +4,7 @@ import { AlertTriangle, Info, Mail } from 'lucide-react'
 import { useAuthContext } from '@/store/AuthContext'
 import { apiError } from '@/api/axiosInstance'
 import { requestLoginLink } from '@/api/authApi'
+import DemoButton from '@/components/demo/DemoButton'
 import './auth.css'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -120,6 +121,9 @@ export default function LoginPage() {
             <Mail size={16} aria-hidden="true" /> {linkBusy ? 'Wird gesendet …' : 'Ohne Passwort: Link per E-Mail'}
           </button>
         </form>
+        <DemoButton className="btn btn-ghost btn-block" to="/">
+          Ohne Konto: Demo ansehen
+        </DemoButton>
         <p className="auth-switch">
           Noch kein Konto?{' '}
           <Link to="/registrieren" state={location.state}>

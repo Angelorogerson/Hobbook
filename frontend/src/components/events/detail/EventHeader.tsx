@@ -26,6 +26,7 @@ export default function EventHeader({ event, launch }: { event: SportEvent; laun
               {event.series.weekday ? ` · jeden ${WEEKDAYS_SHORT[event.series.weekday]}.` : ''}
             </Link>
           )}
+          {event.isDemo && <span className="badge badge-neutral">Beispiel</span>}
           {event.visibility === 'unlisted' && <span className="badge badge-neutral">Nur per Link</span>}
         </div>
         <h1 className="page-title">{event.title}</h1>

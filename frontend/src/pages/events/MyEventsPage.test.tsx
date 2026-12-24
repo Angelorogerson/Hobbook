@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -75,5 +76,24 @@ describe('MyEventsPage: Nochmal veranstalten', () => {
     // The page opens on the first tab with content: "Dabei".
     expect(await screen.findByRole('heading', { name: 'War dabei' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Nochmal veranstalten' })).not.toBeInTheDocument()
+  })
+
+  it('loads older past events on demand and stops when there are no more', async () => {
+    const at = (days: number) => new Date(Date.now() - days * 24 * 3600 * 1000).toISOString()
+    const old = (id: string, days: number) => makeEvent({ _id: id, title: id, status: 'completed', isOrganizer: true, startAt: at(days), endAt: at(days) })
+    const page1 = [old('Vor 2 Tagen', 2), old('Gestern', 1)]
+    api.getMyEvents
+      .mockResolvedValueOnce({ created: page1, joined: [], saved: [], more: { created: true, joined: false } })
+      .mockResolvedValueOnce({ created: [old('Vor 9 Tagen', 9), page1[0]], joined: [], saved: [], more: { created: false, joined: false } })
+    render(
+      <MemoryRouter>
+        <MyEventsPage />
+      </MemoryRouter>
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Ältere anzeigen' }))
+    expect(await screen.findByRole('heading', { name: 'Vor 9 Tagen' })).toBeInTheDocument()
+    expect(api.getMyEvents).toHaveBeenLastCalledWith(page1[0].startAt)
+    expect(screen.getAllByRole('heading', { name: 'Vor 2 Tagen' })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Ältere anzeigen' })).not.toBeInTheDocument()
   })
 })

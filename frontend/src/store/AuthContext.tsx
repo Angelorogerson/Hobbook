@@ -15,6 +15,8 @@ export interface User {
   emailVerified?: boolean
   /** false: the account signs in by email link and has no password yet. */
   hasPassword?: boolean
+  /** A temporary demo account ("Demo ansehen"). */
+  isDemo?: boolean
 }
 
 export interface NotifyPrefs {

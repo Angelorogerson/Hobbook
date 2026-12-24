@@ -37,7 +37,7 @@ export default defineConfig({
       stdout: 'pipe',
       reuseExistingServer: false,
       timeout: 180_000,
-      env: { ...(process.env as Record<string, string>), E2E_API_PORT: String(API_PORT), CLIENT_URL: `http://localhost:${WEB_PORT}`, PUBLIC_APP_URL: `http://localhost:${WEB_PORT}` },
+      env: { ...(process.env as Record<string, string>), E2E_API_PORT: String(API_PORT), DEMO_ENABLED: 'true', CLIENT_URL: `http://localhost:${WEB_PORT}`, PUBLIC_APP_URL: `http://localhost:${WEB_PORT}` },
     },
     {
       command: `npx vite --port ${WEB_PORT} --strictPort --host localhost`,

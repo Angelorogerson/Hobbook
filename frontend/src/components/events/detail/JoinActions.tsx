@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
-import { AlertTriangle, Check, CheckCircle2, Hourglass } from 'lucide-react'
+import { AlertTriangle, Check, CheckCircle2, Hourglass, Info } from 'lucide-react'
 import { decideEvent, joinEvent, joinWaitlist, leaveEvent, type SportEvent } from '@/api/eventApi'
+import DemoButton from '@/components/demo/DemoButton'
 import AnswerCard from '@/components/series/AnswerCard'
 import PendingSpot from '@/components/series/PendingSpot'
 import { CapacityMeter } from '@/components/ui/DataPieces'
@@ -12,6 +13,7 @@ interface Props {
   canManage: boolean
   isLoggedIn: boolean
   viewerId?: string
+  viewerIsDemo?: boolean
   busy: boolean
   feedback: string
   actionError: string
@@ -26,10 +28,12 @@ interface Props {
  * or capacity plus join / waiting list / pending spot / leave for a single event.
  * On phones the join button sits in a fixed bar within thumb reach (`.join-bar`, page CSS).
  */
-export default function JoinActions({ event, onChange, canManage, isLoggedIn, viewerId, busy, feedback, actionError, joinRef, run, requireLogin }: Props) {
+export default function JoinActions({ event, onChange, canManage, isLoggedIn, viewerId, viewerIsDemo, busy, feedback, actionError, joinRef, run, requireLogin }: Props) {
   const isSeries = !!event.series
   const isActive = event.status === 'open' || event.status === 'full'
   const onWaitlist = !!event.waitlistPosition
+  // Examples can only be joined in the demo; real accounts stay out of them.
+  const demoOnly = !!event.isDemo && !viewerIsDemo
   return (
     <>
       {isSeries ? (
@@ -72,7 +76,15 @@ export default function JoinActions({ event, onChange, canManage, isLoggedIn, vi
           </button>
         </>
       )}
-      {!isSeries && isActive && !event.isOrganizer && !event.joined && !onWaitlist && (
+      {demoOnly && isActive && (
+        <>
+          <p className="notice notice-info">
+            <Info size={18} aria-hidden="true" /> Das ist ein Beispiel, kein echter Termin.
+          </p>
+          {!isLoggedIn && <DemoButton className="btn btn-primary btn-block">In der Demo ausprobieren</DemoButton>}
+        </>
+      )}
+      {!demoOnly && !isSeries && isActive && !event.isOrganizer && !event.joined && !onWaitlist && (
         <div className="join-bar">
           <p className="join-bar-info" aria-hidden="true">
             <strong>

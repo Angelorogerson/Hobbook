@@ -10,6 +10,12 @@ export async function requestPasswordReset(email: string): Promise<string> {
   return data.message
 }
 
+/** Open a temporary demo account with example games. Answers like a login. */
+export async function startDemo(): Promise<{ token: string; user: User }> {
+  const { data } = await api.post('/demo/session')
+  return { token: data.token, user: data.user }
+}
+
 /** Set a new password with the token from the email. Answers like a login. */
 export async function resetPassword(token: string, password: string): Promise<{ token: string; user: User }> {
   const { data } = await api.post('/auth/reset', { token, password })

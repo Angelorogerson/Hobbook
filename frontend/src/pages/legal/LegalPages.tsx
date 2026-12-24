@@ -74,6 +74,10 @@ export function PrivacyPage() {
           Moderation. Organisator:innen eines Stammspiels können Mitglieder entfernen und sperren; gespeichert wird dann,
           wer gesperrt ist.
         </li>
+        <li>
+          Demo („Demo ansehen“): Wir legen ein Beispielkonto ohne deinen Namen und ohne deine E-Mail-Adresse an. Nach 24 Stunden löschen
+          wir es mit allem, was du darin eingegeben hast.
+        </li>
         <li>Benachrichtigungen in der App (werden nach 60 Tagen automatisch gelöscht) und deine E-Mail-Einstellung.</li>
         <li>Wenn du Push aktivierst: die technische Push-Adresse deines Browsers (keine Telefonnummer).</li>
         <li>Ob und wann du deine E-Mail-Adresse bestätigt hast.</li>

@@ -10,6 +10,7 @@ import Footer from './components/layout/Footer'
 import LoadingSpinner from './components/common/LoadingSpinner'
 import ServerWakeNotice from './components/layout/ServerWakeNotice'
 import ErrorBoundary from './components/layout/ErrorBoundary'
+import DemoBar from './components/demo/DemoBar'
 import PushOffer from './components/layout/PushOffer'
 import { LoginPage, RegisterPage } from '@/pages/auth'
 import LandingPage from '@/pages/landing/LandingPage'
@@ -53,6 +54,7 @@ function Layout() {
   return (
     <div className={`app-shell${fullBleed ? ' app-shell--full' : ''}`}>
       <Navbar />
+      <DemoBar />
       <main id="main" className="app-main">
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<LoadingSpinner />}>
@@ -102,7 +104,7 @@ function NotFound() {
 
 export default function App() {
   return (
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter>
       <ThemeProvider>
         <AuthProvider>
           <a href="#main" className="skip-link">

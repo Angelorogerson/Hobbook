@@ -5,7 +5,7 @@ import { getMyGroups, rhythmText, type Group } from '@/api/groupApi'
 import { formatShortWhen } from '@/utils/format'
 import { decisionLabel } from '@/components/series/AnswerCard'
 import { EmptyState } from '@/components/ui/DataPieces'
-import { deleteEvent, getMyEvents, leaveEvent, type SportEvent } from '@/api/eventApi'
+import { deleteEvent, getMyEvents, leaveEvent, type MyEvents, type SportEvent } from '@/api/eventApi'
 import { apiError } from '@/api/axiosInstance'
 import EventCard from '@/components/events/EventCard'
 import CancelEventDialog from '@/components/events/CancelEventDialog'
@@ -46,8 +46,9 @@ export default function MyEventsPage() {
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
   }, [tab])
-  const [data, setData] = useState<{ created: SportEvent[]; joined: SportEvent[]; saved: SportEvent[] } | null>(null)
+  const [data, setData] = useState<MyEvents | null>(null)
   const [error, setError] = useState('')
+  const [loadingOlder, setLoadingOlder] = useState(false)
   const [message, setMessageState] = useState<{ text: string; tone: 'success' | 'danger' } | null>(null)
   const setMessage = (text: string, tone: 'success' | 'danger' = 'success') => setMessageState(text ? { text, tone } : null)
   const [cancelling, setCancelling] = useState<SportEvent | null>(null)
@@ -81,6 +82,28 @@ export default function MyEventsPage() {
   const list = data ? data[tab] : []
   const upcoming = list.filter(isUpcoming)
   const past = list.filter((e) => !isUpcoming(e)).reverse()
+
+  const hasOlder = tab !== 'saved' && !!data?.more?.[tab]
+  const count = (key: Tab) => `${data?.[key].length ?? 0}${key !== 'saved' && data?.more?.[key] ? '+' : ''}`
+
+  const loadOlder = async () => {
+    if (!data || tab === 'saved') return
+    setLoadingOlder(true)
+    try {
+      const oldest = list.reduce((min, e) => (e.startAt < min ? e.startAt : min), list[0].startAt)
+      const older = await getMyEvents(oldest)
+      const known = new Set(list.map((e) => e._id))
+      setData({
+        ...data,
+        [tab]: [...older[tab].filter((e) => !known.has(e._id)), ...list],
+        more: { created: false, joined: false, ...data.more, [tab]: !!older.more?.[tab] },
+      })
+    } catch (err) {
+      setMessage(apiError(err).message, 'danger')
+    } finally {
+      setLoadingOlder(false)
+    }
+  }
 
   const leave = async (e: SportEvent) => {
     setBusyId(e._id)
@@ -213,7 +236,7 @@ export default function MyEventsPage() {
             tabIndex={tab === t.key ? 0 : -1}
             onClick={() => setTab(t.key)}
           >
-            <RollingNumber value={data?.[t.key].length ?? 0} text={`${t.label} (${data?.[t.key].length ?? 0})`} />
+            <RollingNumber value={data?.[t.key].length ?? 0} text={`${t.label} (${count(t.key)})`} />
           </button>
         ))}
         <span className="tab-indicator" aria-hidden="true" style={indicator} />
@@ -279,6 +302,11 @@ export default function MyEventsPage() {
         )}
         {section('Anstehend', upcoming)}
         {section('Vergangen & abgesagt', past)}
+        {hasOlder && (
+          <button type="button" className="btn btn-secondary" disabled={loadingOlder} onClick={loadOlder}>
+            {loadingOlder ? 'Wird geladen …' : 'Ältere anzeigen'}
+          </button>
+        )}
       </div>
 
       <Presence show={!!cancelling}>

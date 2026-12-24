@@ -45,6 +45,8 @@ export interface SportEvent {
   /** Bookmarked by the viewer (private). */
   saved?: boolean
   isOrganizer: boolean
+  /** Made up for the demo; shown with the label "Beispiel". */
+  isDemo?: boolean
   participants?: PublicPerson[]
   createdAt: string
   updatedAt: string
@@ -194,9 +196,18 @@ export async function getEvent(id: string): Promise<SportEvent> {
   return data.event
 }
 
-export async function getMyEvents(): Promise<{ created: SportEvent[]; joined: SportEvent[]; saved: SportEvent[] }> {
-  const { data } = await api.get('/events/me')
-  return { created: data.created || [], joined: data.joined || [], saved: data.saved || [] }
+export interface MyEvents {
+  created: SportEvent[]
+  joined: SportEvent[]
+  saved: SportEvent[]
+  /** There are older past events than the ones listed. */
+  more?: { created: boolean; joined: boolean }
+}
+
+/** All upcoming events of the viewer and the latest past ones; `before` asks only for older past ones. */
+export async function getMyEvents(before?: string): Promise<MyEvents> {
+  const { data } = await api.get('/events/me', { params: before ? { before } : undefined })
+  return { created: data.created || [], joined: data.joined || [], saved: data.saved || [], more: data.more }
 }
 
 export async function saveEvent(id: string): Promise<void> {

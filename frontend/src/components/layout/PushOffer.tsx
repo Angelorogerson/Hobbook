@@ -71,7 +71,7 @@ export default function PushOffer() {
   const { pathname } = useLocation()
   const { authState } = useAuthContext()
   const toast = useToast()
-  const userId = authState.isLoggedIn ? authState.user?._id : undefined
+  const userId = authState.isLoggedIn && !authState.user?.isDemo ? authState.user?._id : undefined
   const hiddenHere = HIDDEN.some((re) => re.test(pathname))
 
   const [eligible, setEligible] = useState(false)

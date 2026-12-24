@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin
+Disallow: /anmelden/
+Disallow: /antwort/
+Disallow: /email-bestaetigen/
+Disallow: /passwort-neu/
+Disallow: /stumm/
+
+Sitemap: https://hobbook.rogerstalom.workers.dev/sitemap.xml
