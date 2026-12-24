@@ -1,6 +1,6 @@
 # Product Audit — Hobbook (current state)
 
-> Date: 2026-11-16 · Scope: product/UX lens on the existing app. Technical baseline: [`PROJECT_SYSTEM_CONTEXT.md`](../../PROJECT_SYSTEM_CONTEXT.md).
+> Date: 2026-11-16 · Scope: product/UX lens on the existing app. Technical baseline: PROJECT_SYSTEM_CONTEXT.md (entfernt, siehe Git-Historie).
 > Method: read-only source review, spot-checks of high-impact claims, 3 of 8 screenshots in `Website_screenshot/`. The app was **not** run; `backend/.env` and `data_dump/` were not read.
 >
 > Labels: **VERIFIED PROJECT FACT** (seen in source/config/screenshot) · **REASONED INFERENCE** · **PRODUCT HYPOTHESIS** · **RECOMMENDATION** · **UNKNOWN**.

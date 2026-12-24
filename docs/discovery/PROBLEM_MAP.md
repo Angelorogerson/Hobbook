@@ -107,4 +107,4 @@
 | X-01 | Credentials in README; fake ratings and user counts | VERIFIED ([PRODUCT_AUDIT](PRODUCT_AUDIT.md) §5) |
 | X-02 | Login wall prevents sharing and acquisition | VERIFIED (`App.tsx`) |
 | X-03 | Two disconnected product pillars | VERIFIED |
-| X-04 | Build broken, race conditions, API mismatches | VERIFIED ([PROJECT_SYSTEM_CONTEXT](../../PROJECT_SYSTEM_CONTEXT.md)) |
+| X-04 | Build broken, race conditions, API mismatches | VERIFIED (PROJECT_SYSTEM_CONTEXT.md (entfernt, siehe Git-Historie)) |

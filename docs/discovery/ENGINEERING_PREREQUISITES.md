@@ -1,6 +1,6 @@
 # Engineering Prerequisites (Engineering Track)
 
-> Date: 2026-11-16 · Baseline: [`PROJECT_SYSTEM_CONTEXT.md`](../../PROJECT_SYSTEM_CONTEXT.md) (issue IDs referenced). Principle: **improve existing → simplify → reuse → extend** before rewrite or new dependencies. This is a prerequisite list, not an implementation plan; that comes after discovery sign-off.
+> Date: 2026-11-16 · Baseline: PROJECT_SYSTEM_CONTEXT.md (entfernt, siehe Git-Historie) (issue IDs referenced). Principle: **improve existing → simplify → reuse → extend** before rewrite or new dependencies. This is a prerequisite list, not an implementation plan; that comes after discovery sign-off.
 
 ## E-00 Secrets hygiene — FOUNDATION, do first
 - **Problem:** `README.md` contains what appears to be a real MongoDB Atlas connection string with credentials and a JWT secret, plus test-account passwords; `.env.example` has a static sample secret (ISSUE-SEC-01). Values are deliberately not repeated here.

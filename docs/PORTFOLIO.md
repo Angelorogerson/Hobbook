@@ -14,13 +14,12 @@ Hobbook ist eine kostenlose Community-Plattform, auf der man Hobby-Sport-Events 
 - **Repo:** https://github.com/Angelorogerson/Hobbook (öffentlich)
 - **Demo:** https://hobbook.rogerstalom.workers.dev/
   - Frontend auf Cloudflare Workers, API auf Render, Datenbank auf MongoDB Atlas.
-  - Hinweis: In der Live-Datenbank gibt es derzeit noch keine Events. Vor dem Teilen ein paar Demo-Events anlegen.
+  - „Demo ansehen“ öffnet ein eigenes Beispielkonto ohne Anmeldung. Es wird nach 24 Stunden gelöscht.
 - **Screenshots (aktuelles Design)** in `docs/design/`:
   - `after-desktop-light.jpg`, `after-desktop-dark.jpg`
   - `after-mobile-light.jpg`, `after-map-dark.png`
   - `landing-find-light.jpg`, `landing-choose-dark.jpg`
   - Vorher-Nachher-Vergleich: `before-desktop.jpg`, `before-mobile.jpg`
-- **Ältere Screenshots (Stand 31.03.2026)** in `Website_screenshot/`: `Bildschirmfoto_31-3-2026_225315_localhost.jpeg` bis `…_225611_localhost.jpeg` (8 Dateien).
 - **Empfehlung:** Neue Screenshots machen von der angemeldeten Startseite („Jetzt dran“, „Als Nächstes“, Wochenstreifen), der Stammspiel-Seite und dem Handy-Layout.
 
 ## HB04 – Allein oder im Team? Wofür?
@@ -31,12 +30,12 @@ Hobbook ist eine kostenlose Community-Plattform, auf der man Hobby-Sport-Events 
 - **Zweck:** [bitte bestätigen: Uni-Projekt oder privat/Portfolio]
 
 ## HB05 – TypeScript? Tests?
-- **TypeScript:** Ja, im Frontend: React 18, Vite 5 und React Router 6, mit 175 TS/TSX-Dateien. Das Backend ist Node.js (ESM) mit Express 4 und Mongoose 8; die Eingaben werden mit zod validiert.
-- **Tests: ja, auf drei Ebenen** (Stand 04.12.2026)
-  - **Backend:** 224 Tests mit Vitest, Supertest und mongodb-memory-server, darunter 50 gleichzeitige Beitritte und Zeitzonen inklusive Sommerzeitwechsel.
-  - **Frontend:** 217 Unit-Tests mit Vitest und Testing Library.
+- **TypeScript:** Ja, im Frontend: React 18, Vite 8 und React Router 7, mit 175 TS/TSX-Dateien. Das Backend ist Node.js (ESM) mit Express 4 und Mongoose 9; die Eingaben werden mit zod validiert.
+- **Tests: ja, auf drei Ebenen** (Stand 24.12.2026)
+  - **Backend:** 245 Tests mit Vitest, Supertest und mongodb-memory-server, darunter 50 gleichzeitige Beitritte und Zeitzonen inklusive Sommerzeitwechsel.
+  - **Frontend:** 227 Unit-Tests mit Vitest und Testing Library.
   - **E2E:** 38 Playwright-Tests auf Desktop und Pixel 7, einschließlich automatischer WCAG-2.1-AA-Prüfungen mit axe.
-- **CI:** GitHub Actions führt bei jedem Push die Backend-Tests sowie Lint, Tests und Build des Frontends aus. Zusätzlich prüft ein Skript die Farbkontraste (hell und dunkel).
+- **CI:** GitHub Actions führt bei jedem Push die Backend-Tests sowie Lint, Tests und Build des Frontends und die E2E-Tests aus. Dazu kommen Farbkontraste (hell und dunkel) und bekannte Schwachstellen.
 
 ## HB06 – Mein Beitrag (Entwurf, 3–6 Sätze)
 Ich habe Hobbook allein konzipiert und umgesetzt: Produktidee, UX/UI, Frontend, Backend, Datenmodell und Deployment. Das React-/TypeScript-Frontend zeigt Liste und interaktive 3D-Karte aus einer einzigen Geo-Abfrage (MongoDB 2dsphere). Die Express-API ist mit JWT, zod-Validierung und Rate-Limits abgesichert und hält die Kapazität auch bei gleichzeitigen Anmeldungen per atomarer Updates korrekt. Für wöchentliche Gruppen habe ich den „Stammspiel“-Ablauf entworfen: Er fragt automatisch nach Zusagen, entscheidet anhand der Mindestanzahl und informiert per E-Mail, Push und Linkvorschau. Ich habe ein eigenes Designsystem (Tokens, Hell/Dunkel, Motion-System mit reduzierter Bewegung) aufgebaut und die App mit über 470 automatisierten Tests inklusive Barrierefreiheitsprüfungen abgesichert. Dabei habe ich KI-Werkzeuge (Claude Code) gezielt eingesetzt und die Ergebnisse geprüft, getestet und integriert.
@@ -51,8 +50,6 @@ Ich habe Hobbook allein konzipiert und umgesetzt: Produktidee, UX/UI, Frontend, 
   - Arbeiten mit KI-Agenten bei voller Qualitätskontrolle
 - **Nächster Schritt:**
   - echte Nutzer in einer Stadt gewinnen
-  - Live-Datenbank mit Events füllen
-  - E2E-Tests in die CI aufnehmen
   - Rückmeldungen über das Feedback-Formular auswerten
 
 [bitte anpassen: in eigenen Worten]
