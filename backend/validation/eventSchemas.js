@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { missingOrInvalid } from './messages.js';
 import { SPORT_KEYS } from '../config/sports.js';
 import { EVENT_LEVELS, EVENT_VISIBILITIES } from '../models/ConnectEvent.js';
 import { REPORT_REASONS, REPORT_STATUSES } from '../models/Report.js';
@@ -10,13 +11,13 @@ const text = (min, max, label) =>
   z.preprocess(
     cleanText,
     z
-      .string({ required_error: `${label} ist erforderlich`, invalid_type_error: `${label} ist ungültig` })
+      .string(missingOrInvalid(`${label} ist erforderlich`, `${label} ist ungültig`))
       .min(min, min === 1 ? `${label} ist erforderlich` : `${label} muss mindestens ${min} Zeichen haben`)
       .max(max, `${label} darf höchstens ${max} Zeichen haben`)
   );
 
 const isoDate = (label) =>
-  z.coerce.date({ errorMap: () => ({ message: `${label} ist kein gültiges Datum` }) });
+  z.coerce.date({ error: `${label} ist kein gültiges Datum` });
 
 export const locationSchema = z.object({
   placeName: text(1, 120, 'Ortsname'),
@@ -28,11 +29,11 @@ export const locationSchema = z.object({
     .transform((v) => v.toUpperCase())
     .optional(),
   lat: z.coerce
-    .number({ invalid_type_error: 'Breitengrad fehlt' })
+    .number({ error: 'Breitengrad fehlt' })
     .min(-90, 'Breitengrad ist ungültig')
     .max(90, 'Breitengrad ist ungültig'),
   lng: z.coerce
-    .number({ invalid_type_error: 'Längengrad fehlt' })
+    .number({ error: 'Längengrad fehlt' })
     .min(-180, 'Längengrad ist ungültig')
     .max(180, 'Längengrad ist ungültig'),
 });
@@ -51,14 +52,14 @@ const timezone = z
 
 const baseEventFields = {
   title: text(3, 100, 'Titel'),
-  sport: z.enum(SPORT_KEYS, { errorMap: () => ({ message: 'Sportart ist ungültig' }) }),
+  sport: z.enum(SPORT_KEYS, { error: 'Sportart ist ungültig' }),
   description: text(0, 2000, 'Beschreibung').optional(),
   bring: text(0, 200, 'Mitbringen').optional(),
   startAt: isoDate('Startzeit'),
   endAt: isoDate('Endzeit'),
   timezone: timezone.optional(),
   maxParticipants: z.coerce
-    .number({ invalid_type_error: 'Teilnehmerzahl ist ungültig' })
+    .number({ error: 'Teilnehmerzahl ist ungültig' })
     .int('Teilnehmerzahl muss eine ganze Zahl sein')
     .min(2, 'Mindestens 2 Teilnehmende')
     .max(100, 'Höchstens 100 Teilnehmende'),
@@ -69,13 +70,13 @@ const baseEventFields = {
 
 function checkTimes(data, ctx, now = new Date()) {
   if (data.startAt && data.startAt <= now) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['startAt'], message: 'Startzeit muss in der Zukunft liegen' });
+    ctx.addIssue({ code: 'custom', path: ['startAt'], message: 'Startzeit muss in der Zukunft liegen' });
   }
   if (data.startAt && data.endAt) {
     if (data.endAt <= data.startAt) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['endAt'], message: 'Endzeit muss nach der Startzeit liegen' });
+      ctx.addIssue({ code: 'custom', path: ['endAt'], message: 'Endzeit muss nach der Startzeit liegen' });
     } else if (data.endAt - data.startAt > MAX_DURATION_MS) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['endAt'], message: 'Ein Event darf höchstens 24 Stunden dauern' });
+      ctx.addIssue({ code: 'custom', path: ['endAt'], message: 'Ein Event darf höchstens 24 Stunden dauern' });
     }
   }
 }
@@ -114,7 +115,7 @@ export const listEventsQuerySchema = z.object({
         minLng >= -180 && maxLng <= 180 && minLat >= -90 && maxLat <= 90 &&
         minLng < maxLng && minLat < maxLat;
       if (!valid) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Kartenausschnitt ist ungültig' });
+        ctx.addIssue({ code: 'custom', message: 'Kartenausschnitt ist ungültig' });
         return z.NEVER;
       }
       return { minLng, minLat, maxLng, maxLat };
@@ -126,7 +127,7 @@ export const listEventsQuerySchema = z.object({
       if (!v) return undefined;
       const [lng, lat] = v.split(',').map(Number);
       if (!Number.isFinite(lng) || !Number.isFinite(lat) || Math.abs(lng) > 180 || Math.abs(lat) > 90) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Position ist ungültig' });
+        ctx.addIssue({ code: 'custom', message: 'Position ist ungültig' });
         return z.NEVER;
       }
       return { lng, lat };
@@ -142,13 +143,13 @@ export const listEventsQuerySchema = z.object({
   q: z.preprocess(
     (v) => (typeof v === 'string' ? v.trim() || undefined : v),
     z
-      .string({ invalid_type_error: 'Suche ist ungültig' })
+      .string({ error: 'Suche ist ungültig' })
       .min(2, 'Suche muss mindestens 2 Zeichen haben')
       .max(60, 'Suche darf höchstens 60 Zeichen haben')
       .optional()
   ),
   // Events with this level or for everyone ('all')
-  level: z.enum(['beginner', 'intermediate', 'advanced'], { errorMap: () => ({ message: 'Niveau ist ungültig' }) }).optional(),
+  level: z.enum(['beginner', 'intermediate', 'advanced'], { error: 'Niveau ist ungültig' }).optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
@@ -158,7 +159,7 @@ export const createReportSchema = z
   .object({
     eventId: z.string().regex(/^[a-f\d]{24}$/i, 'Event ist ungültig').optional(),
     userId: z.string().regex(/^[a-f\d]{24}$/i, 'Person ist ungültig').optional(),
-    reason: z.enum(REPORT_REASONS, { errorMap: () => ({ message: 'Grund ist ungültig' }) }),
+    reason: z.enum(REPORT_REASONS, { error: 'Grund ist ungültig' }),
     text: text(0, 1000, 'Beschreibung').optional(),
   })
   .refine((d) => !d.eventId !== !d.userId, 'Bitte gib ein Event oder eine Person an');

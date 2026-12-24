@@ -56,6 +56,9 @@ const connectEventSchema = new mongoose.Schema(
     visibility: { type: String, enum: EVENT_VISIBILITIES, default: 'public' },
     // Stored status. "completed" is also derived on read from endAt (see serializer).
     status: { type: String, enum: EVENT_STATUSES, default: 'open' },
+    // Made up for the public demo; deleted once expired (services/demo.js).
+    isDemo: { type: Boolean },
+    expiresAt: { type: Date },
     cancelledReason: { type: String, trim: true, maxlength: 300 },
     cancelledAt: { type: Date },
     // Set when time or place changes, so participants can be told.
@@ -129,6 +132,7 @@ const connectEventSchema = new mongoose.Schema(
 
 connectEventSchema.index({ 'location.point': '2dsphere' });
 connectEventSchema.index({ status: 1, startAt: 1 });
+connectEventSchema.index({ isDemo: 1, expiresAt: 1 }, { sparse: true });
 connectEventSchema.index({ 'location.cityKey': 1, startAt: 1 });
 connectEventSchema.index({ creator: 1, startAt: -1 });
 connectEventSchema.index({ participants: 1, startAt: -1 });

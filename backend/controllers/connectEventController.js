@@ -1,15 +1,17 @@
 import { ConnectEvent, Group, Report, User } from '../models/index.js';
 import { serializeEvent } from '../utils/serializeEvent.js';
 import { cityKey, escapeRegex } from '../utils/text.js';
-import { formatWhen } from '../utils/time.js';
 import { joinOrWait, leaveAndPromote, isLate, ACTIVE } from '../services/attendance.js';
 import { notify } from '../services/notify.js';
 import { announceDecision, isHost } from '../services/stammspiel.js';
 import { afterPromotion, confirmSpot } from '../services/promotion.js';
 import { isBlocked } from '../services/groupAdmin.js';
+import { cancelWithNotice, notifyChanged, toLocationDoc } from '../services/events.js';
 import { notifyAlertsForEvent } from '../services/alerts.js';
+import { demoFields } from '../middleware/demo.js';
 import { plannedGames } from '../services/plannedGames.js';
 
+const PAST_PAGE = 30;
 const CREATOR_FIELDS = 'name';
 const CREATOR_DETAIL_FIELDS = 'name createdAt';
 const PARTICIPANT_FIELDS = 'name';
@@ -18,17 +20,6 @@ const notFound = (res) => res.status(404).json({ message: 'Event nicht gefunden'
 
 const isOwnerOrAdmin = (event, user) =>
   user.role === 'admin' || event.creator.toString() === user._id.toString();
-
-export function toLocationDoc(loc) {
-  return {
-    placeName: loc.placeName,
-    address: loc.address,
-    city: loc.city,
-    cityKey: cityKey(loc.city),
-    countryCode: loc.countryCode,
-    point: { type: 'Point', coordinates: [loc.lng, loc.lat] },
-  };
-}
 
 const GROUP_FIELDS = 'name weekday startTime rsvpMode organizer coHosts members inviteCode visibility active';
 const GROUP_LIST_FIELDS = 'name weekday startTime rsvpMode';
@@ -48,27 +39,7 @@ const respond = async (res, req, id, extra = {}) => {
   return res.json({ event: serializeEvent(full, { viewer: req.user, detail: true }), ...extra });
 };
 
-/** Everyone affected by a change, except the person who made it. */
-const audience = (event, actorId) =>
-  [...(event.participants || []), ...(event.waitlist || [])].map(String).filter((id) => id !== String(actorId));
-
 const notifyPromoted = (event, promoted) => afterPromotion(event, promoted, new Date());
-
-/** Tell participants (and the waiting list) that time or place changed. */
-export async function notifyChanged(updated, actorId, { timeChanged, placeChanged }) {
-  if (!timeChanged && !placeChanged) return;
-  const what = timeChanged && placeChanged ? 'Zeit und Ort wurden' : timeChanged ? 'Die Zeit wurde' : 'Der Ort wurde';
-  await notify({
-    users: audience(updated, actorId),
-    type: 'changed',
-    title: `Geändert: ${updated.title}`,
-    body: `${what} geändert. Jetzt: ${formatWhen(updated.startAt, updated.timezone)} · ${updated.location?.placeName || ''}`,
-    link: `/events/${updated._id}`,
-    event: updated,
-    group: updated.group || undefined,
-    important: true,
-  });
-}
 
 /**
  * GET /api/events — the single canonical discovery query used by both list and map.
@@ -146,30 +117,36 @@ export const getEvents = async (req, res) => {
   });
 };
 
-/** GET /api/events/me — events the user organizes or joined. */
+/** GET /api/events/me — events the user organizes or joined: all upcoming, the last past ones. */
 export const getMyEvents = async (req, res) => {
   const uid = req.user._id;
+  const now = new Date();
+  // ?before=<ISO time>: only the next page of past games.
+  const before = req.query.before ? new Date(String(req.query.before)) : null;
+  if (before && Number.isNaN(before.getTime())) return res.status(400).json({ message: 'Ungültiger Zeitpunkt' });
+  const find = (filter, sort, limit) =>
+    ConnectEvent.find(filter).sort(sort).limit(limit).populate('creator', CREATOR_FIELDS).populate('group', GROUP_LIST_FIELDS).lean();
+  const page = async (mine) => {
+    const [past, upcoming] = await Promise.all([
+      find({ ...mine, endAt: { $lt: now }, ...(before && { startAt: { $lte: before } }) }, { startAt: -1, _id: -1 }, PAST_PAGE + 1),
+      before ? [] : find({ ...mine, endAt: { $gte: now } }, { startAt: 1 }, 200),
+    ]);
+    return { more: past.length > PAST_PAGE, events: [...past.slice(0, PAST_PAGE).reverse(), ...upcoming] };
+  };
   const [created, joined] = await Promise.all([
-    ConnectEvent.find({ creator: uid })
-      .sort({ startAt: 1 })
-      .populate('creator', CREATOR_FIELDS)
-      .populate('group', GROUP_LIST_FIELDS)
-      .lean(),
-    ConnectEvent.find({ $or: [{ participants: uid }, { waitlist: uid }], creator: { $ne: uid } })
-      .sort({ startAt: 1 })
-      .populate('creator', CREATOR_FIELDS)
-      .populate('group', GROUP_LIST_FIELDS)
-      .lean(),
+    page({ creator: uid }),
+    page({ $or: [{ participants: uid }, { waitlist: uid }], creator: { $ne: uid } }),
   ]);
   // Bookmarked events in the order they start; deleted events simply drop out.
-  const savedIds = req.user.savedEvents || [];
+  const savedIds = before ? [] : req.user.savedEvents || [];
   const saved = savedIds.length
     ? await ConnectEvent.find({ _id: { $in: savedIds } }).sort({ startAt: 1 }).populate('creator', CREATOR_FIELDS).lean()
     : [];
   res.json({
-    created: created.map((e) => serializeEvent(e, { viewer: req.user })),
-    joined: joined.map((e) => serializeEvent(e, { viewer: req.user })),
+    created: created.events.map((e) => serializeEvent(e, { viewer: req.user })),
+    joined: joined.events.map((e) => serializeEvent(e, { viewer: req.user })),
     saved: saved.map((e) => serializeEvent(e, { viewer: req.user })),
+    more: { created: created.more, joined: joined.more },
   });
 };
 
@@ -224,6 +201,7 @@ export const createEvent = async (req, res) => {
     creator: req.user._id,
     participants: [req.user._id],
     status: 'open',
+    ...demoFields(req.user),
   });
   // Search alerts: not awaited, never throws into the request.
   void notifyAlertsForEvent(event.toObject());
@@ -259,6 +237,7 @@ export const updateEvent = async (req, res) => {
   for (const key of ['title', 'sport', 'description', 'bring', 'timezone', 'level', 'visibility']) {
     if (body[key] !== undefined) set[key] = body[key];
   }
+  if (event.isDemo) set.visibility = 'unlisted';
   if (body.startAt) set.startAt = body.startAt;
   if (body.endAt) set.endAt = body.endAt;
   if (body.location) set.location = toLocationDoc(body.location);
@@ -288,7 +267,7 @@ export const updateEvent = async (req, res) => {
     });
   }
 
-  const updated = await ConnectEvent.findOneAndUpdate(guard, update, { new: true, runValidators: true });
+  const updated = await ConnectEvent.findOneAndUpdate(guard, update, { returnDocument: 'after', runValidators: true });
   if (!updated) {
     if (body.maxParticipants !== undefined) {
       return res.status(409).json({
@@ -317,35 +296,6 @@ export const cancelEvent = async (req, res) => {
   if (!updated) return res.status(409).json({ message: 'Event ist bereits abgesagt oder vorbei' });
   return respond(res, req, updated._id);
 };
-
-/** Cancel an active event and tell everyone affected. Returns the updated event or null. */
-export async function cancelWithNotice(event, reason, actorId) {
-  const now = new Date();
-  const updated = await ConnectEvent.findOneAndUpdate(
-    { _id: event._id, status: { $in: ACTIVE }, endAt: { $gte: now } },
-    {
-      $set: {
-        status: 'cancelled',
-        cancelledAt: now,
-        cancelledReason: reason,
-        ...(event.group && { decision: 'off', decidedAt: now }),
-      },
-    },
-    { new: true }
-  ).lean();
-  if (!updated) return null;
-  await notify({
-    users: audience(updated, actorId),
-    type: event.group ? 'decision_off' : 'cancelled',
-    title: event.group ? `${updated.title} fällt aus` : `Abgesagt: ${updated.title}`,
-    body: `${formatWhen(updated.startAt, updated.timezone)}.${reason ? ` Grund: ${reason}` : ''}`,
-    link: `/events/${updated._id}`,
-    event: updated,
-    group: updated.group || undefined,
-    important: true,
-  });
-  return updated;
-}
 
 /**
  * DELETE /api/events/:id — hard delete only while nobody else has joined;
@@ -514,7 +464,7 @@ export const decideEvent = async (req, res) => {
   const updated = await ConnectEvent.findOneAndUpdate(
     { _id: event._id, decision: 'open', status: { $in: ACTIVE }, startAt: { $gt: new Date() } },
     { $set: { decision: 'on', decidedAt: new Date() } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
   if (!updated) return res.status(409).json({ message: 'Dieser Termin ist bereits entschieden' });
   await announceDecision(updated, group, true);

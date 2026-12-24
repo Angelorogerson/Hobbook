@@ -44,6 +44,9 @@ const userSchema = new mongoose.Schema(
     },
     // Events the user bookmarked ("Gemerkt"). Private: never exposed to others.
     savedEvents: [{ type: mongoose.Schema.Types.ObjectId, ref: 'ConnectEvent' }],
+    // Made up for the public demo; deleted once expired (services/demo.js).
+    isDemo: { type: Boolean },
+    expiresAt: { type: Date },
     // Set at sign-up: the person confirmed they are at least 16 years old.
     ageConfirmedAt: { type: Date },
     // Emails for invites, decisions, reminders and changes (in-app notices always).
@@ -113,24 +116,17 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ 'alerts.cityKey': 1 });
+userSchema.index({ isDemo: 1, expiresAt: 1 }, { sparse: true });
 
-// Pre-save hook to hash password
-userSchema.pre('save', async function (next) {
-  // Only hash password if it's modified
-  if (!this.isModified('password')) {
-    return next();
-  }
+// bcrypt is slow on purpose. Tests create hundreds of accounts and use the fastest setting.
+const HASH_ROUNDS = process.env.NODE_ENV === 'test' ? 4 : 12;
+
+userSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) return;
   // One second back, so a session issued right after the change stays valid
   // (JWT "issued at" has whole-second precision).
   if (!this.isNew) this.passwordChangedAt = new Date(Date.now() - 1000);
-
-  try {
-    const salt = await bcrypt.genSalt(12);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error) {
-    next(error);
-  }
+  this.password = await bcrypt.hash(this.password, HASH_ROUNDS);
 });
 
 // Method to compare passwords

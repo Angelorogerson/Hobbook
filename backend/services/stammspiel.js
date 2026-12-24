@@ -82,6 +82,7 @@ async function createOccurrence(group, occ, now) {
       occurrenceKey: key,
       deadlineAt: new Date(deadline),
       decision: 'open',
+      ...(group.isDemo && { isDemo: true, expiresAt: group.expiresAt }),
     });
   } catch (err) {
     if (err?.code === 11000) return ConnectEvent.findOne({ occurrenceKey: key });
@@ -189,7 +190,7 @@ export async function nudge(event, group) {
 }
 
 async function claim(eventId, field, now, extra = {}) {
-  return ConnectEvent.findOneAndUpdate({ _id: eventId, [field]: null, ...extra }, { $set: { [field]: now } }, { new: true }).lean();
+  return ConnectEvent.findOneAndUpdate({ _id: eventId, [field]: null, ...extra }, { $set: { [field]: now } }, { returnDocument: 'after' }).lean();
 }
 
 export async function sendInvites(now = new Date()) {
@@ -271,7 +272,7 @@ export async function decideGames(now = new Date()) {
     const on = await ConnectEvent.findOneAndUpdate(
       { _id: e._id, decision: 'open', $expr: { $gte: [{ $size: '$participants' }, '$minPlayers'] } },
       { $set: { decision: 'on', decidedAt: now } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     const group = await Group.findById(e.group).lean();
     if (on) {
@@ -283,7 +284,7 @@ export async function decideGames(now = new Date()) {
     const off = await ConnectEvent.findOneAndUpdate(
       { _id: e._id, decision: 'open', $expr: { $lt: [{ $size: '$participants' }, '$minPlayers'] } },
       { $set: { decision: 'off', decidedAt: now, status: 'cancelled', cancelledAt: now, cancelledReason: reason } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (off) {
       await announceDecision(off, group, false, reason);
@@ -362,6 +363,9 @@ export async function updateWeather(now = new Date()) {
 /** One pass of every step, in order. Safe to run concurrently and repeatedly. */
 export async function runJobs(now = new Date()) {
   const summary = {};
+  // Loaded here: demo.js itself uses functions of this module.
+  const { runDemoJobs } = await import('./demo.js');
+  summary.demo = await runDemoJobs(now);
   summary.generated = await generateOccurrences(now);
   summary.invited = await sendInvites(now);
   summary.nudged = await sendNudges(now);

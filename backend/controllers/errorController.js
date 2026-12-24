@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { missingOrInvalid } from '../validation/messages.js';
 import { ErrorReport } from '../models/index.js';
 import { recordError } from '../services/errorReports.js';
 
 const text = (label, max, min = 0) => {
-  let s = z.string({ required_error: `${label} fehlt`, invalid_type_error: `${label} ist ungültig` });
+  let s = z.string(missingOrInvalid(`${label} fehlt`, `${label} ist ungültig`));
   if (min) s = s.min(min, `${label} fehlt`);
   return s.max(max, `${label} ist zu lang`);
 };
@@ -18,11 +19,11 @@ export const createErrorSchema = z.object({
 });
 
 export const listErrorsQuerySchema = z.object({
-  status: z.enum(['open', 'resolved'], { errorMap: () => ({ message: 'Status ist ungültig' }) }).optional(),
+  status: z.enum(['open', 'resolved'], { error: 'Status ist ungültig' }).optional(),
 });
 
 export const updateErrorSchema = z.object({
-  resolved: z.boolean({ required_error: 'resolved fehlt', invalid_type_error: 'resolved ist ungültig' }),
+  resolved: z.boolean(missingOrInvalid('resolved fehlt', 'resolved ist ungültig')),
 });
 
 function serialize(e) {
@@ -68,7 +69,7 @@ export const updateErrorReport = async (req, res) => {
   const item = await ErrorReport.findByIdAndUpdate(
     req.params.id,
     { $set: { resolved: req.validated.body.resolved } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
   if (!item) return res.status(404).json({ message: 'Fehlermeldung nicht gefunden' });
   res.json({ error: serialize(item) });

@@ -81,6 +81,7 @@ const getMe = async (req, res) => {
       notifyPrefs: notifyPrefsOf(u),
       emailVerified: Boolean(u.emailVerifiedAt),
       hasPassword: u.passwordSet !== false,
+      ...(u.isDemo && { isDemo: true }),
     },
   });
 };

@@ -19,6 +19,7 @@ export const sessionUser = (user) => ({
   emailVerified: Boolean(user.emailVerifiedAt),
   // false: the account signs in by email link (no password chosen yet)
   hasPassword: user.passwordSet !== false,
+  ...(user.isDemo && { isDemo: true }),
 });
 
 /**

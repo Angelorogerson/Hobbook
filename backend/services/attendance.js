@@ -55,7 +55,7 @@ export async function joinOrWait(eventId, uid, { now = new Date(), waitIfFull = 
     statusStage,
     { $unset: ['_in', '_room'] },
   ];
-  return ConnectEvent.findOneAndUpdate(filter, pipeline, { new: true }).lean();
+  return ConnectEvent.findOneAndUpdate(filter, pipeline, { returnDocument: 'after' }).lean();
 }
 
 /**
@@ -105,7 +105,7 @@ export async function leaveAndPromote(
     { $unset: ['_was', '_promote'] },
   ];
 
-  const before = await ConnectEvent.findOneAndUpdate(filter, pipeline, { new: false }).lean();
+  const before = await ConnectEvent.findOneAndUpdate(filter, pipeline, { returnDocument: 'before' }).lean();
   if (!before) return null;
   const after = await ConnectEvent.findById(eventId).lean();
   const had = new Set(before.participants.map(String));

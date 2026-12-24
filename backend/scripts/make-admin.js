@@ -28,7 +28,7 @@ if (!process.env.MONGODB_URI) {
 await mongoose.connect(process.env.MONGODB_URI);
 try {
   const role = revoke ? 'user' : 'admin';
-  const user = await User.findOneAndUpdate({ email }, { $set: { role } }, { new: true });
+  const user = await User.findOneAndUpdate({ email }, { $set: { role } }, { returnDocument: 'after' });
   if (!user) {
     console.error(`No account found for ${email}. Register in the app first.`);
     process.exitCode = 1;

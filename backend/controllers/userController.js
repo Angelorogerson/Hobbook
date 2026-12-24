@@ -1,5 +1,5 @@
 import { User, ConnectEvent, Report, Group, Notification } from '../models/index.js';
-import { cancelWithNotice } from './connectEventController.js';
+import { cancelWithNotice } from '../services/events.js';
 import { leaveAndPromote } from '../services/attendance.js';
 import { afterPromotion } from '../services/promotion.js';
 import { transferGroup } from '../services/groupAdmin.js';
@@ -85,7 +85,7 @@ const updateMe = async (req, res) => {
     }
   }
 
-  const user = await User.findByIdAndUpdate(req.user._id, { $set: set }, { new: true, runValidators: true });
+  const user = await User.findByIdAndUpdate(req.user._id, { $set: set }, { returnDocument: 'after', runValidators: true });
   res.json({ user: publicUser(user) });
 };
 
@@ -184,7 +184,7 @@ const deleteMe = async (req, res) => {
 };
 
 const getAllUsers = async (req, res) => {
-  const users = await User.find().select('name email role city createdAt').sort({ createdAt: -1 }).limit(500).lean();
+  const users = await User.find({ isDemo: { $ne: true } }).select('name email role city createdAt').sort({ createdAt: -1 }).limit(500).lean();
   res.json({ users });
 };
 

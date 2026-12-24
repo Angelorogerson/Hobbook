@@ -1,4 +1,4 @@
-import { cancelWithNotice } from './connectEventController.js';
+import { cancelWithNotice } from '../services/events.js';
 import { ConnectEvent, Report, User } from '../models/index.js';
 import { serializeEvent } from '../utils/serializeEvent.js';
 import { displayName } from '../utils/text.js';

@@ -36,7 +36,8 @@ async function sendBrevo({ to, toName, subject, html, text }) {
 export async function sendMail(message) {
   const d = driver();
   try {
-    if (d === 'off') return 'skipped';
+    // Demo accounts have an address that cannot exist (RFC 2606); bounces would hurt the sender.
+    if (d === 'off' || message.to.endsWith('.invalid')) return 'skipped';
     if (d === 'memory') {
       outbox.push({ ...message, at: new Date() });
       if (outbox.length > 500) outbox.shift();

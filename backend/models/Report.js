@@ -20,9 +20,8 @@ const reportSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-reportSchema.pre('validate', function requireTarget(next) {
+reportSchema.pre('validate', function requireTarget() {
   if (!this.event === !this.targetUser) this.invalidate('event', 'Eine Meldung betrifft ein Event oder eine Person');
-  next();
 });
 
 reportSchema.index({ status: 1, createdAt: -1 });

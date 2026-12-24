@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { missingOrInvalid } from './messages.js';
 import { FEEDBACK_KINDS, FEEDBACK_STATUSES } from '../models/Feedback.js';
 import { cleanText } from '../utils/text.js';
 
@@ -19,16 +20,16 @@ export function pagePath(value) {
 }
 
 export const createFeedbackSchema = z.object({
-  kind: z.enum(FEEDBACK_KINDS, { errorMap: () => ({ message: 'Bitte wähle, worum es geht' }) }),
+  kind: z.enum(FEEDBACK_KINDS, { error: 'Bitte wähle, worum es geht' }),
   text: z.preprocess(
     cleanText,
     z
-      .string({ required_error: 'Bitte schreib uns ein paar Worte', invalid_type_error: 'Text ist ungültig' })
+      .string(missingOrInvalid('Bitte schreib uns ein paar Worte', 'Text ist ungültig'))
       .min(5, 'Dein Text braucht mindestens 5 Zeichen')
       .max(2000, 'Dein Text darf höchstens 2000 Zeichen haben')
   ),
   page: z
-    .string({ invalid_type_error: 'Seite ist ungültig' })
+    .string({ error: 'Seite ist ungültig' })
     .max(2000, 'Seite ist ungültig')
     .transform(pagePath)
     .optional(),
@@ -37,9 +38,9 @@ export const createFeedbackSchema = z.object({
 });
 
 export const updateFeedbackSchema = z.object({
-  status: z.enum(FEEDBACK_STATUSES, { errorMap: () => ({ message: 'Status ist ungültig' }) }),
+  status: z.enum(FEEDBACK_STATUSES, { error: 'Status ist ungültig' }),
 });
 
 export const listFeedbackQuerySchema = z.object({
-  status: z.enum(FEEDBACK_STATUSES, { errorMap: () => ({ message: 'Status ist ungültig' }) }).optional(),
+  status: z.enum(FEEDBACK_STATUSES, { error: 'Status ist ungültig' }).optional(),
 });

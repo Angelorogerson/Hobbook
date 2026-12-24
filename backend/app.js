@@ -2,7 +2,6 @@ import 'express-async-errors';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import morgan from 'morgan';
 import mongoose from 'mongoose';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -16,7 +15,9 @@ import alertRoutes from './routes/alertRoutes.js';
 import feedbackRoutes from './routes/feedbackRoutes.js';
 import calendarRoutes from './routes/calendarRoutes.js';
 import placeRoutes from './routes/placeRoutes.js';
+import demoRoutes from './routes/demoRoutes.js';
 import errorRoutes from './routes/errorRoutes.js';
+import { requestLog } from './middleware/requestLog.js';
 import { SPORTS } from './config/sports.js';
 import { recordServerError } from './services/errorReports.js';
 
@@ -46,6 +47,7 @@ export function createApp() {
     .map((o) => o.trim())
     .filter(Boolean);
 
+  app.use(requestLog);
   app.use(helmet());
   app.use(
     cors({
@@ -56,7 +58,6 @@ export function createApp() {
       },
     })
   );
-  if (process.env.NODE_ENV === 'development') app.use(morgan('dev'));
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/health', (req, res) => {
@@ -82,6 +83,7 @@ export function createApp() {
   app.use('/api/calendar', calendarRoutes);
   app.use('/api/places', placeRoutes);
   app.use('/api/errors', errorRoutes);
+  app.use('/api/demo', demoRoutes);
 
   app.use((req, res) => res.status(404).json({ message: 'Route nicht gefunden' }));
 
@@ -106,7 +108,7 @@ export function createApp() {
 
     const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
     if (status >= 500) {
-      console.error(err);
+      console.error(`[${req.id}]`, err);
       recordServerError(err, req);
     }
     const expose = process.env.NODE_ENV === 'development' || status < 500;

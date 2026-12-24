@@ -49,6 +49,9 @@ const groupSchema = new mongoose.Schema(
     // Local dates (yyyy-mm-dd) that are skipped ("Diese Woche aussetzen").
     skipDates: [{ type: String }],
     active: { type: Boolean, default: true },
+    // Made up for the public demo; deleted once expired (services/demo.js).
+    isDemo: { type: Boolean },
+    expiresAt: { type: Date },
     endedAt: { type: Date },
   },
   { timestamps: true }

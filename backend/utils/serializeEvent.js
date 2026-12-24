@@ -59,6 +59,7 @@ export function serializeEvent(event, { viewer, detail = false, organizerStats }
     status: effectiveStatus(event),
     cancelledReason: event.status === 'cancelled' ? event.cancelledReason || '' : undefined,
     changedAt: event.changedAt || null,
+    ...(event.isDemo && { isDemo: true }),
     organizer: {
       _id: creatorId,
       displayName: event.creator && event.creator.name ? displayName(event.creator.name) : 'Organisator',

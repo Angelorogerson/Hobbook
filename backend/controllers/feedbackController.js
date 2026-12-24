@@ -41,7 +41,7 @@ export const listFeedback = async (req, res) => {
 
 /** PATCH /api/feedback/:id: mark as done or open it again. */
 export const updateFeedback = async (req, res) => {
-  const item = await Feedback.findByIdAndUpdate(req.params.id, { $set: { status: req.validated.body.status } }, { new: true })
+  const item = await Feedback.findByIdAndUpdate(req.params.id, { $set: { status: req.validated.body.status } }, { returnDocument: 'after' })
     .populate('user', 'name')
     .lean();
   if (!item) return res.status(404).json({ message: 'Feedback nicht gefunden' });

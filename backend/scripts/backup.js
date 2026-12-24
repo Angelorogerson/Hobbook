@@ -1,44 +1,34 @@
 /**
- * Export every collection to one JSON file per collection (MongoDB Extended JSON,
- * so ObjectIds and dates survive a restore).
+ * Encrypted export of the whole database into one file.
  *
- *   node scripts/backup.js [output-directory]     (default: ./data_dump/<timestamp>)
+ *   node scripts/backup.js [output-file]     (default: data_dump/<timestamp>.hbk)
  *
- * Uses MONGODB_URI from the environment or backend/.env. The free Atlas tier has
- * no automatic backups, so .github/workflows/backup.yml runs this weekly.
- * The output contains personal data (emails, password hashes): keep it private.
+ * Needs MONGODB_URI and BACKUP_PUBLIC_KEY (from scripts/backup-keygen.js), from
+ * the environment or backend/.env. Never writes unencrypted data to disk.
+ * Read it back with scripts/restore.js.
  */
-import dotenv from 'dotenv';
-dotenv.config();
-
+import 'dotenv/config';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import mongoose from 'mongoose';
+import { dump, encrypt } from './lib/bundle.js';
 
-if (!process.env.MONGODB_URI) {
-  console.error('MONGODB_URI is not set.');
-  process.exit(1);
+for (const name of ['MONGODB_URI', 'BACKUP_PUBLIC_KEY']) {
+  if (!process.env[name]) {
+    console.error(`${name} is not set.`);
+    process.exit(1);
+  }
 }
 
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-const outDir = path.resolve(process.argv[2] || path.join('data_dump', stamp));
+const file = path.resolve(process.argv[2] || path.join('data_dump', `${stamp}.hbk`));
 
 await mongoose.connect(process.env.MONGODB_URI);
 try {
-  const { EJSON } = mongoose.mongo.BSON;
-  const db = mongoose.connection.db;
-  await fs.mkdir(outDir, { recursive: true });
-
-  const collections = await db.listCollections({}, { nameOnly: true }).toArray();
-  let total = 0;
-  for (const { name } of collections) {
-    if (name.startsWith('system.')) continue;
-    const docs = await db.collection(name).find({}).toArray();
-    await fs.writeFile(path.join(outDir, `${name}.json`), EJSON.stringify(docs, null, 2, { relaxed: false }));
-    console.log(`${name}: ${docs.length} documents`);
-    total += docs.length;
-  }
-  console.log(`Backup written to ${outDir} (${total} documents in total).`);
+  const data = encrypt(await dump(mongoose.connection.db), process.env.BACKUP_PUBLIC_KEY);
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, data);
+  console.log(`Encrypted backup written to ${file} (${Math.ceil(data.length / 1024)} KB).`);
 } finally {
   await mongoose.disconnect();
 }

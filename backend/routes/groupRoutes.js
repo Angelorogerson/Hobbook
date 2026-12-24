@@ -1,22 +1,15 @@
 import express from 'express';
+import { createGroup, endGroup, getGroup, getMyGroups, listGroups, remindNow, skipNext, updateGroup } from '../controllers/groupController.js';
 import {
-  createGroup,
-  getMyGroups,
-  getGroup,
   joinGroup,
   leaveGroup,
   muteGroup,
-  updateGroup,
-  skipNext,
-  remindNow,
-  setCoHost,
-  endGroup,
-  listGroups,
-  transferOwnership,
-  removeMemberHandler,
-  unblockMember,
   quickJoin,
-} from '../controllers/groupController.js';
+  removeMemberHandler,
+  setCoHost,
+  transferOwnership,
+  unblockMember,
+} from '../controllers/groupMemberController.js';
 import protect from '../middleware/auth.js';
 import optionalAuth from '../middleware/optionalAuth.js';
 import { requireConfirmed } from '../middleware/confirmed.js';

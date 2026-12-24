@@ -1,3 +1,4 @@
+import { demoRefusal } from './demo.js';
 import { isRevoked, issuedBeforePasswordChange, readSession } from '../services/session.js';
 
 const protect = async (req, res, next) => {
@@ -33,11 +34,13 @@ const protect = async (req, res, next) => {
       req.user = undefined;
       return res.status(401).json({ message: 'Diese Sitzung wurde beendet. Bitte melde dich neu an.' });
     }
-
-    next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({ message: 'Token ungültig oder abgelaufen' });
   }
+
+  const refusal = await demoRefusal(req);
+  if (refusal) return res.status(403).json({ message: refusal, code: 'demo' });
+  return next();
 };
 
 export default protect;

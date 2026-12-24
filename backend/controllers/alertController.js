@@ -26,7 +26,7 @@ export const createAlert = async (req, res) => {
       $expr: { $lt: [{ $size: { $ifNull: ['$alerts', []] } }, MAX_ALERTS] },
     },
     { $push: { alerts: { city, cityKey: key, sport, createdAt: new Date() } } },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   )
     .select('alerts')
     .lean();
@@ -51,7 +51,7 @@ export const deleteAlert = async (req, res) => {
   const updated = await User.findOneAndUpdate(
     { _id: req.user._id },
     { $pull: { alerts: { _id: req.params.alertId } } },
-    { new: true }
+    { returnDocument: 'after' }
   )
     .select('alerts')
     .lean();

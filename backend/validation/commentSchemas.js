@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { missingOrInvalid } from './messages.js';
 import { COMMENT_KINDS } from '../models/Comment.js';
 import { cleanText } from '../utils/text.js';
 
@@ -15,9 +16,9 @@ export const createCommentSchema = z.object({
   text: z.preprocess(
     tidy,
     z
-      .string({ required_error: 'Bitte schreib eine Nachricht', invalid_type_error: 'Nachricht ist ungültig' })
+      .string(missingOrInvalid('Bitte schreib eine Nachricht', 'Nachricht ist ungültig'))
       .min(1, 'Bitte schreib eine Nachricht')
       .max(COMMENT_MAX_LENGTH, `Die Nachricht darf höchstens ${COMMENT_MAX_LENGTH} Zeichen haben`)
   ),
-  kind: z.enum(COMMENT_KINDS, { errorMap: () => ({ message: 'Art der Nachricht ist ungültig' }) }).optional(),
+  kind: z.enum(COMMENT_KINDS, { error: 'Art der Nachricht ist ungültig' }).optional(),
 });

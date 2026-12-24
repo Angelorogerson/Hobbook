@@ -52,6 +52,7 @@ function serializePlanned(group, occ, viewer) {
   return {
     _id: `${PLANNED_PREFIX}${group._id}`,
     planned: true,
+    ...(group.isDemo && { isDemo: true }),
     // Answers open this long before kick-off; until then there is nothing to join.
     opensAt: new Date(occ.startAt.getTime() - group.openDaysBefore * DAY),
     title: group.name,

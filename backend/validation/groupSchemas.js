@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { missingOrInvalid } from './messages.js';
 import { SPORT_KEYS } from '../config/sports.js';
 import { EVENT_LEVELS, EVENT_VISIBILITIES, ANSWERS } from '../models/ConnectEvent.js';
 import { RSVP_MODES } from '../models/Group.js';
@@ -9,14 +10,14 @@ const text = (min, max, label) =>
   z.preprocess(
     cleanText,
     z
-      .string({ required_error: `${label} ist erforderlich`, invalid_type_error: `${label} ist ungültig` })
+      .string(missingOrInvalid(`${label} ist erforderlich`, `${label} ist ungültig`))
       .min(min, min === 1 ? `${label} ist erforderlich` : `${label} muss mindestens ${min} Zeichen haben`)
       .max(max, `${label} darf höchstens ${max} Zeichen haben`)
   );
 
 const int = (min, max, label) =>
   z.coerce
-    .number({ invalid_type_error: `${label} ist ungültig` })
+    .number({ error: `${label} ist ungültig` })
     .int(`${label} muss eine ganze Zahl sein`)
     .min(min, `${label}: mindestens ${min}`)
     .max(max, `${label}: höchstens ${max}`);
@@ -35,7 +36,7 @@ const timezone = z
 
 const fields = {
   name: text(3, 100, 'Name'),
-  sport: z.enum(SPORT_KEYS, { errorMap: () => ({ message: 'Sportart ist ungültig' }) }),
+  sport: z.enum(SPORT_KEYS, { error: 'Sportart ist ungültig' }),
   description: text(0, 2000, 'Beschreibung').optional(),
   bring: text(0, 200, 'Mitbringen').optional(),
   level: z.enum(EVENT_LEVELS).optional(),
@@ -54,7 +55,7 @@ const fields = {
 
 const minNotAboveMax = (d, ctx) => {
   if (d.minPlayers !== undefined && d.maxParticipants !== undefined && d.minPlayers > d.maxParticipants) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['minPlayers'], message: 'Mindestens darf nicht über dem Maximum liegen' });
+    ctx.addIssue({ code: 'custom', path: ['minPlayers'], message: 'Mindestens darf nicht über dem Maximum liegen' });
   }
 };
 
@@ -74,7 +75,7 @@ export const muteSchema = z.object({ muted: z.boolean() });
 export const coHostSchema = z.object({ userId: z.string().regex(/^[a-f\d]{24}$/i, 'Person ist ungültig'), add: z.boolean() });
 export const endGroupSchema = z.object({ reason: text(0, 300, 'Grund').optional() });
 
-export const answerSchema = z.object({ answer: z.enum(ANSWERS, { errorMap: () => ({ message: 'Antwort ist ungültig' }) }) });
+export const answerSchema = z.object({ answer: z.enum(ANSWERS, { error: 'Antwort ist ungültig' }) });
 export const decideSchema = z.object({ decision: z.enum(['on', 'off']), reason: text(0, 300, 'Grund').optional() });
 export const noShowsSchema = z.object({ userIds: z.array(z.string().regex(/^[a-f\d]{24}$/i)).max(100) });
 export const disputeSchema = z.object({ note: text(0, 300, 'Notiz').optional() });
@@ -97,7 +98,7 @@ export const listGroupsQuerySchema = z.object({
       if (!v) return undefined;
       const [lng, lat] = v.split(',').map(Number);
       if (!Number.isFinite(lng) || !Number.isFinite(lat) || Math.abs(lng) > 180 || Math.abs(lat) > 90) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Position ist ungültig' });
+        ctx.addIssue({ code: 'custom', message: 'Position ist ungültig' });
         return z.NEVER;
       }
       return { lng, lat };

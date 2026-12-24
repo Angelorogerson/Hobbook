@@ -61,6 +61,6 @@ export async function consumeLoginLink(token) {
         },
       },
     ],
-    { new: true }
+    { returnDocument: 'after' }
   );
 }

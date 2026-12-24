@@ -37,7 +37,7 @@ async function digestFor(userId, now) {
     },
     { $set: { lastDigestAt: now } },
     // The document as it was before the claim (to give the slot back if nothing is left).
-    { new: false, projection: 'name email emailNotifications isActive notifyPrefs lastDigestAt' }
+    { returnDocument: 'before', projection: 'name email emailNotifications isActive notifyPrefs lastDigestAt' }
   ).lean();
   if (!claimed) return false; // sent recently, or another runner has it
 

@@ -213,9 +213,9 @@ export const adminMetrics = async (req, res) => {
   const now = new Date();
   const since = new Date(now - 28 * 24 * 3600 * 1000);
   const [users, groups, games, notifications] = await Promise.all([
-    User.countDocuments(),
-    Group.find({ active: true }).select('members organizer createdAt').lean(),
-    ConnectEvent.find({ group: { $ne: null }, startAt: { $gte: since, $lte: now } })
+    User.countDocuments({ isDemo: { $ne: true } }),
+    Group.find({ active: true, isDemo: { $ne: true } }).select('members organizer createdAt').lean(),
+    ConnectEvent.find({ group: { $ne: null }, isDemo: { $ne: true }, startAt: { $gte: since, $lte: now } })
       .select('group responses invitedAt deadlineAt decision participants noShows')
       .lean(),
     Notification.aggregate([
