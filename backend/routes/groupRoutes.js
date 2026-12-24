@@ -19,12 +19,14 @@ import {
 } from '../controllers/groupController.js';
 import protect from '../middleware/auth.js';
 import optionalAuth from '../middleware/optionalAuth.js';
+import { requireConfirmed } from '../middleware/confirmed.js';
 import { validate, validateObjectId } from '../middleware/validate.js';
 import { writeLimiter, authLimiter } from '../middleware/rateLimits.js';
 import { quickJoinSchema } from '../validation/authSchemas.js';
 import {
   createGroupSchema,
   updateGroupSchema,
+  joinGroupSchema,
   muteSchema,
   coHostSchema,
   endGroupSchema,
@@ -35,7 +37,7 @@ import {
 
 const router = express.Router();
 
-router.post('/', protect, writeLimiter, validate(createGroupSchema), createGroup);
+router.post('/', protect, writeLimiter, requireConfirmed, validate(createGroupSchema), createGroup);
 router.get('/', optionalAuth, validate(listGroupsQuerySchema, 'query'), listGroups);
 router.get('/mine', protect, getMyGroups);
 router.get('/:key', optionalAuth, getGroup);
@@ -43,7 +45,7 @@ router.get('/:key', optionalAuth, getGroup);
 router.post('/:key/quick-join', authLimiter, validate(quickJoinSchema), quickJoin);
 router.patch('/:id', validateObjectId(), protect, writeLimiter, validate(updateGroupSchema), updateGroup);
 router.delete('/:id', validateObjectId(), protect, writeLimiter, validate(endGroupSchema), endGroup);
-router.post('/:id/join', validateObjectId(), protect, writeLimiter, joinGroup);
+router.post('/:id/join', validateObjectId(), protect, writeLimiter, requireConfirmed, validate(joinGroupSchema), joinGroup);
 router.post('/:id/leave', validateObjectId(), protect, writeLimiter, leaveGroup);
 router.post('/:id/mute', validateObjectId(), protect, writeLimiter, validate(muteSchema), muteGroup);
 router.post('/:id/skip', validateObjectId(), protect, writeLimiter, skipNext);

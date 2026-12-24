@@ -108,7 +108,8 @@ const post = async (path: string, body?: unknown): Promise<Group> => {
   return data.group
 }
 
-export const joinGroup = (id: string) => post(`/groups/${id}/join`)
+/** `code`: the invite code; an unlisted Stammspiel can only be joined with it. */
+export const joinGroup = (id: string, code?: string) => post(`/groups/${id}/join`, { code })
 export const leaveGroup = (id: string) => post(`/groups/${id}/leave`)
 export const muteGroup = (id: string, muted: boolean) => post(`/groups/${id}/mute`, { muted })
 export const skipNextGame = (id: string) => post(`/groups/${id}/skip`)

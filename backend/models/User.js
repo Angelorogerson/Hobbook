@@ -76,6 +76,8 @@ const userSchema = new mongoose.Schema(
     // ── Account security ──
     // Set whenever the password changes; sessions issued before it are no longer valid.
     passwordChangedAt: { type: Date },
+    // Raised to end all sessions at once: tokens carry the version they were issued for.
+    sessionVersion: { type: Number, default: 0 },
     // Password reset by email: only a hash of the one-time token is stored.
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },

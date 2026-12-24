@@ -5,7 +5,7 @@ import { afterPromotion } from '../services/promotion.js';
 import { transferGroup } from '../services/groupAdmin.js';
 import { SPORT_KEYS } from '../config/sports.js';
 import { cleanText } from '../utils/text.js';
-import { signToken } from './authController.js';
+import { signToken } from '../services/session.js';
 import { Comment, Feedback } from '../models/index.js';
 import { effectiveStatus } from '../utils/serializeEvent.js';
 import { notifyPrefsOf } from '../services/notify.js';

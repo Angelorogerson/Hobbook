@@ -2,8 +2,13 @@ import rateLimit from 'express-rate-limit';
 
 const skip = () => process.env.NODE_ENV === 'test' || process.env.DISABLE_RATE_LIMIT === 'true';
 
+// Signed-in people have their own budget, so a shared address (university,
+// mobile network) does not lock others out. Without a session the address counts.
+const byAccount = (req) => (req.user ? `user:${req.user._id}` : req.ip);
+
 const make = (windowMs, limit, message) =>
   rateLimit({
+    keyGenerator: byAccount,
     windowMs,
     limit,
     skip,

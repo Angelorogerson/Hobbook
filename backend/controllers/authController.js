@@ -1,4 +1,4 @@
-import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 import { User } from '../models/index.js';
 import {
   RESET_TTL_MS,
@@ -10,19 +10,11 @@ import {
 } from '../services/accountMail.js';
 import { issueLoginLink, consumeLoginLink } from '../services/loginLink.js';
 import { notifyPrefsOf } from '../services/notify.js';
+import { sessionUser, signToken } from '../services/session.js';
 
-export const signToken = (user) =>
-  jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
-
-export const sessionUser = (user) => ({
-  _id: user._id,
-  name: user.name,
-  email: user.email,
-  role: user.role,
-  emailVerified: Boolean(user.emailVerifiedAt),
-  // false: the account signs in by email link (no password chosen yet)
-  hasPassword: user.passwordSet !== false,
-});
+// Hash of a random value nobody knows. Compared when there is no account, so
+// the time a login takes does not reveal which addresses are registered.
+const NO_ACCOUNT_HASH = '$2a$12$wytM6Iexk6pUelId3rphI.sOdxQBZl6AdVKtdatLKzO6KwLa6Ikyu';
 
 const BLOCKED_MESSAGE = 'Dieses Konto ist gesperrt. Wenn du denkst, das ist ein Fehler, schreib uns (Kontakt im Impressum).';
 
@@ -64,7 +56,8 @@ const login = async (req, res) => {
   const { email, password } = req.validated.body;
 
   const user = await User.findOne({ email }).select('+password');
-  if (!user || !(await user.comparePassword(password))) {
+  const matches = user ? await user.comparePassword(password) : await bcrypt.compare(password, NO_ACCOUNT_HASH);
+  if (!user || !matches) {
     return res.status(401).json({ message: 'Ungültige E-Mail oder Passwort' });
   }
   if (user.isActive === false) {

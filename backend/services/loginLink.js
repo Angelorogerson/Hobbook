@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { User } from '../models/index.js';
 import { hashToken, newToken, sendLoginLinkMail } from './accountMail.js';
 
@@ -31,14 +32,27 @@ export async function issueLoginLink(user, next = '') {
 /**
  * Claim a token in one step, so a link can never be used twice.
  * The link went to the account's address, so the address counts as confirmed.
+ *
+ * Anybody can create an account with an address that is not theirs. So when this
+ * is the FIRST proof that the address belongs to the person signing in, everything
+ * set up before is dropped: sessions, password, calendar key and push devices.
  * @returns {Promise<object|null>} the user, or null for an unknown, used or expired link
  */
 export async function consumeLoginLink(token) {
+  const unconfirmed = { $not: [{ $ifNull: ['$emailVerifiedAt', false] }] };
+  const ifUnconfirmed = (then, otherwise) => ({ $cond: [unconfirmed, then, otherwise] });
+  // Not a bcrypt hash, so no password can ever match it.
+  const noPassword = `!${crypto.randomBytes(16).toString('hex')}`;
   return User.findOneAndUpdate(
     { loginTokenHash: hashToken(token), loginTokenExpires: { $gt: new Date() } },
     [
       {
         $set: {
+          sessionVersion: ifUnconfirmed({ $add: [{ $ifNull: ['$sessionVersion', 0] }, 1] }, { $ifNull: ['$sessionVersion', 0] }),
+          password: ifUnconfirmed({ $literal: noPassword }, '$password'),
+          passwordSet: ifUnconfirmed(false, { $ifNull: ['$passwordSet', true] }),
+          calendarKey: ifUnconfirmed('$$REMOVE', { $ifNull: ['$calendarKey', '$$REMOVE'] }),
+          pushSubscriptions: ifUnconfirmed([], { $ifNull: ['$pushSubscriptions', []] }),
           emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] },
           loginTokenHash: '$$REMOVE',
           loginTokenExpires: '$$REMOVE',

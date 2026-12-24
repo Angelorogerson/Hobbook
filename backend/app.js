@@ -23,10 +23,23 @@ import { recordServerError } from './services/errorReports.js';
 // Legacy venue/booking/favorite routes are intentionally not mounted: the product
 // is a free community-events platform (see docs/LEGACY_CLEANUP.md).
 
+/**
+ * How many proxies stand in front of the API (Render: 1). Express reads a string
+ * such as "1" as an IP address, which would give every visitor the proxy's
+ * address and one shared rate limit, so numbers must be passed as numbers.
+ * "true" would trust any X-Forwarded-For value a visitor sends; it counts as 1.
+ */
+export function trustProxySetting(value) {
+  const v = String(value ?? '').trim();
+  if (!v || v === 'false' || v === '0') return false;
+  if (v === 'true') return 1;
+  return /^\d+$/.test(v) ? Number(v) : v;
+}
+
 export function createApp() {
   const app = express();
 
-  if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
+  app.set('trust proxy', trustProxySetting(process.env.TRUST_PROXY));
 
   const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')

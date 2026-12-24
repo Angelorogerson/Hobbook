@@ -106,7 +106,7 @@ export default function GroupPage() {
     if (arrival.resume !== 'group' || resumed.current || !group || !authState.isLoggedIn) return
     resumed.current = true
     navigate(location.pathname, { replace: true, state: null })
-    if (!group.isMember) act(() => joinGroup(group._id), 'Willkommen! Du bist jetzt beim Stammspiel.')
+    if (!group.isMember) act(() => joinGroup(group._id, group.inviteCode), 'Willkommen! Du bist jetzt beim Stammspiel.')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrival.resume, group, authState.isLoggedIn])
 
@@ -250,7 +250,7 @@ export default function GroupPage() {
               type="button"
               className="btn btn-primary btn-lg"
               disabled={busy}
-              onClick={() => act(() => joinGroup(group._id), 'Willkommen! Du bist jetzt beim Stammspiel.')}
+              onClick={() => act(() => joinGroup(group._id, group.inviteCode), 'Willkommen! Du bist jetzt beim Stammspiel.')}
             >
               Mitmachen
             </button>

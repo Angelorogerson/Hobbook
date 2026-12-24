@@ -22,6 +22,7 @@ import {
 import protect from '../middleware/auth.js';
 import optionalAuth from '../middleware/optionalAuth.js';
 import isAdmin from '../middleware/isAdmin.js';
+import { requireConfirmed, requireConfirmedOrOwnGame } from '../middleware/confirmed.js';
 import { validate, validateObjectId } from '../middleware/validate.js';
 import { writeLimiter } from '../middleware/rateLimits.js';
 import {
@@ -44,14 +45,14 @@ router.get('/me', protect, getMyEvents);
 router.get('/admin/all', protect, isAdmin, getAllEventsAdmin);
 
 router.get('/:id', validateObjectId(), optionalAuth, getEventById);
-router.post('/', protect, writeLimiter, validate(createEventSchema), createEvent);
+router.post('/', protect, writeLimiter, requireConfirmed, validate(createEventSchema), createEvent);
 router.patch('/:id', validateObjectId(), protect, writeLimiter, validate(updateEventSchema), updateEvent);
 router.post('/:id/cancel', validateObjectId(), protect, writeLimiter, validate(cancelEventSchema), cancelEvent);
 router.delete('/:id', validateObjectId(), protect, writeLimiter, deleteEvent);
-router.post('/:id/join', validateObjectId(), protect, writeLimiter, joinEvent);
+router.post('/:id/join', validateObjectId(), protect, writeLimiter, requireConfirmedOrOwnGame, joinEvent);
 router.post('/:id/leave', validateObjectId(), protect, writeLimiter, leaveEvent);
-router.post('/:id/waitlist', validateObjectId(), protect, writeLimiter, joinWaitlist);
-router.post('/:id/answer', validateObjectId(), protect, writeLimiter, validate(answerSchema), answerEvent);
+router.post('/:id/waitlist', validateObjectId(), protect, writeLimiter, requireConfirmedOrOwnGame, joinWaitlist);
+router.post('/:id/answer', validateObjectId(), protect, writeLimiter, requireConfirmedOrOwnGame, validate(answerSchema), answerEvent);
 router.post('/:id/confirm-spot', validateObjectId(), protect, writeLimiter, confirmPromotion);
 router.post('/:id/decide', validateObjectId(), protect, writeLimiter, validate(decideSchema), decideEvent);
 router.put('/:id/no-shows', validateObjectId(), protect, writeLimiter, validate(noShowsSchema), markNoShows);

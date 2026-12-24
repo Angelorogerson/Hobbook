@@ -163,7 +163,7 @@ describe('sign-in by email link', () => {
 
     const first = await api().post('/api/auth/link/consume').send({ token });
     expect(first.status).toBe(200);
-    expect(first.body.user).toMatchObject({ email: u.user.email, emailVerified: true, hasPassword: true });
+    expect(first.body.user).toMatchObject({ email: u.user.email, emailVerified: true, hasPassword: false });
     expect((await api().get('/api/auth/me').set({ Authorization: `Bearer ${first.body.token}` })).status).toBe(200);
 
     expect((await api().post('/api/auth/link/consume').send({ token })).status).toBe(400);

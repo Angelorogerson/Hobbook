@@ -445,6 +445,10 @@ export const joinEvent = async (req, res) => {
 export const joinWaitlist = async (req, res) => {
   const uid = req.user._id;
   const now = new Date();
+  const meta = await ConnectEvent.findById(req.params.id).select('group').lean();
+  if (!meta) return notFound(res);
+  // Stammspiel games have their own rules (blocked people, membership).
+  if (meta.group) return answerIn(req, res, meta);
   const updated = await joinOrWait(req.params.id, uid, { now, waitIfFull: true });
   if (!updated) return explainNotJoinable(res, req, req.params.id, uid, now);
   return respond(res, req, updated._id);

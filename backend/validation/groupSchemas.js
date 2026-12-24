@@ -69,6 +69,7 @@ export const updateGroupSchema = z
   .superRefine(minNotAboveMax)
   .refine((d) => Object.keys(d).length > 0, 'Keine Änderungen angegeben');
 
+export const joinGroupSchema = z.object({ code: z.string().max(20).optional() });
 export const muteSchema = z.object({ muted: z.boolean() });
 export const coHostSchema = z.object({ userId: z.string().regex(/^[a-f\d]{24}$/i, 'Person ist ungültig'), add: z.boolean() });
 export const endGroupSchema = z.object({ reason: text(0, 300, 'Grund').optional() });

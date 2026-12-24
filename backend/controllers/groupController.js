@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { signToken, sessionUser } from './authController.js';
+import { sessionUser, signToken } from '../services/session.js';
 import { issueLoginLink } from '../services/loginLink.js';
 import { newToken, sendVerifyMail, VERIFY_TTL_MS } from '../services/accountMail.js';
 import mongoose from 'mongoose';
@@ -243,7 +243,6 @@ export const getGroup = async (req, res) => {
   res.json({ group: await serializeGroup(group, req.user, { viaCode }) });
 };
 
-/** POST /api/groups/:id/join — become a member (from the invite link). */
 /**
  * Make `user` a member (atomic, no duplicates) and tell the hosts.
  * @returns {Promise<object|null>} the updated group, or null when nothing changed
@@ -270,10 +269,18 @@ async function addMember(groupId, user) {
   return updated;
 }
 
+/**
+ * POST /api/groups/:id/join — { code? }: become a member. An unlisted Stammspiel
+ * needs the invite code; without it, it looks as if it did not exist.
+ */
 export const joinGroup = async (req, res) => {
   const uid = req.user._id;
-  const target = await Group.findById(req.params.id).select('blocked').lean();
-  if (target && isBlocked(target, uid)) return res.status(403).json({ message: 'Du kannst diesem Stammspiel nicht beitreten.' });
+  const target = await Group.findById(req.params.id).select('blocked visibility inviteCode organizer coHosts members').lean();
+  if (!target) return notFound(res);
+  const me = membership(target, req.user);
+  const invited = target.visibility === 'public' || req.validated.body.code === target.inviteCode || me.isMember || me.isHost;
+  if (!invited) return notFound(res);
+  if (isBlocked(target, uid)) return res.status(403).json({ message: 'Du kannst diesem Stammspiel nicht beitreten.' });
   const updated = await addMember(req.params.id, req.user);
   if (!updated) {
     const group = await Group.findById(req.params.id).lean();
@@ -292,8 +299,8 @@ export const joinGroup = async (req, res) => {
  *   sign-in link that leads back to this Stammspiel, where joining finishes.
  */
 export const quickJoin = async (req, res) => {
-  const { group } = await findGroup(req.params.key);
-  if (!group) return notFound(res);
+  const { group, viaCode } = await findGroup(req.params.key);
+  if (!group || (!viaCode && group.visibility !== 'public')) return notFound(res);
   if (!group.active) return res.status(409).json({ message: 'Dieses Stammspiel wurde beendet' });
   const { name, email } = req.validated.body;
   const path = `/s/${group.inviteCode}`;
