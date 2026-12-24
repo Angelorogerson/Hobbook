@@ -34,7 +34,7 @@ jobs:
         working-directory: .
       - uses: actions/checkout@v4
         if: steps.secret.outputs.ready == 'true'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.secret.outputs.ready == 'true'
         with:
           node-version: 22
