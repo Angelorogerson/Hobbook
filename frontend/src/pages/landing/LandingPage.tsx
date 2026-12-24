@@ -68,12 +68,6 @@ export default function LandingPage() {
   const pageRef = useRevealScope<HTMLDivElement>()
   useEffect(() => void (document.title = DEFAULT_TITLE), [])
 
-  // Warm up the Discover chunk so the first tap into the app feels instant.
-  useEffect(() => {
-    const t = window.setTimeout(() => void import('@/pages/events/DiscoverPage'), 2000)
-    return () => window.clearTimeout(t)
-  }, [])
-
   const list = events || []
   const ballRef = useKickoff()
   const railRef = useDrift<HTMLUListElement>(list.length > 1)
@@ -106,7 +100,12 @@ export default function LandingPage() {
             <CitySearch id="lp-city-hero" />
           </div>
           <div className="lp-cta lp-in" style={order(4)}>
-            <Link to={DISCOVER} className="btn btn-primary btn-lg">
+            {/* The map library is large: load it on the first sign of interest, not for every visitor */}
+            <Link
+              to={DISCOVER}
+              className="btn btn-primary btn-lg"
+              onPointerEnter={() => void import('@/pages/events/DiscoverPage')}
+            >
               Events entdecken <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link to="/events/neu" className="btn btn-secondary btn-lg">

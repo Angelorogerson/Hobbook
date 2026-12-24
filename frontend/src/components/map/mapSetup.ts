@@ -47,8 +47,19 @@ export function createMap(
   })
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right')
   // Themed 3D buildings; added on every style load (dark style lacks them).
-  map.on('style.load', () => ensure3dLayer(map, theme))
+  map.on('style.load', () => {
+    ensure3dLayer(map, theme)
+    germanLabels(map)
+  })
   return map
+}
+
+/** The styles label places in English ("Germany"); prefer the German name, then the local one. */
+function germanLabels(map: MlMap) {
+  for (const layer of map.getStyle().layers) {
+    if (layer.type !== 'symbol' || !JSON.stringify(layer.layout?.['text-field'] ?? '').includes('name_en')) continue
+    map.setLayoutProperty(layer.id, 'text-field', ['coalesce', ['get', 'name:de'], ['get', 'name_de'], ['get', 'name']])
+  }
 }
 
 /** Adds the extrusion layer to styles that only have flat buildings; hidden until 3D is on. */

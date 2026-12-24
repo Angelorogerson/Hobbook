@@ -115,8 +115,8 @@ export function EmptyState({
   title: string
   children?: ReactNode
   action?: ReactNode
-  /** Heading level: h3 when the empty state sits inside a section with its own h2. */
-  as?: 'h2' | 'h3'
+  /** Heading level: h1 when it is the whole page, h3 when the empty state sits inside a section with its own h2. */
+  as?: 'h1' | 'h2' | 'h3'
 }) {
   return (
     <div className="state">

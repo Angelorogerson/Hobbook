@@ -88,6 +88,7 @@ function NotFound() {
   return (
     <div className="page">
       <EmptyState
+        as="h1"
         icon={<MapPinOff size={24} aria-hidden="true" />}
         title="Seite nicht gefunden"
         action={
