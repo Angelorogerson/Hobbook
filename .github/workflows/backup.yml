@@ -1,8 +1,11 @@
 name: Database backup
 
 # The free MongoDB Atlas tier has no automatic backups. This exports all
-# collections once a week and keeps the files as a private workflow artifact.
-# Requires the repository secret MONGODB_URI (Settings → Secrets and variables → Actions).
+# collections once a week into one encrypted file. Artifacts of a public
+# repository are not private, so the export is encrypted before it is uploaded;
+# only the private key (which never leaves its owner) can read it.
+# Requires the secret MONGODB_URI and the variable BACKUP_PUBLIC_KEY
+# (Settings → Secrets and variables → Actions; see docs/DEPLOYMENT.md, step 6).
 on:
   schedule:
     - cron: '17 3 * * 1' # Mondays, 03:17 UTC
@@ -16,13 +19,14 @@ jobs:
         working-directory: backend
     env:
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      BACKUP_PUBLIC_KEY: ${{ vars.BACKUP_PUBLIC_KEY }}
     steps:
-      # Without the secret there is nothing to back up: say so instead of failing every week.
-      - name: Check that MONGODB_URI is set
+      # Without them there is nothing to back up: say so instead of failing every week.
+      - name: Check that MONGODB_URI and BACKUP_PUBLIC_KEY are set
         id: secret
         run: |
-          if [ -z "$MONGODB_URI" ]; then
-            echo "::warning title=Backup skipped::Repository secret MONGODB_URI is not set (Settings → Secrets and variables → Actions)."
+          if [ -z "$MONGODB_URI" ] || [ -z "$BACKUP_PUBLIC_KEY" ]; then
+            echo "::warning title=Backup skipped::Secret MONGODB_URI or variable BACKUP_PUBLIC_KEY is not set (Settings → Secrets and variables → Actions)."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -33,17 +37,17 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.secret.outputs.ready == 'true'
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci --omit=dev
         if: steps.secret.outputs.ready == 'true'
-      - run: node scripts/backup.js backup
+      - run: node scripts/backup.js backup/hobbook.hbk
         if: steps.secret.outputs.ready == 'true'
       - uses: actions/upload-artifact@v4
         if: steps.secret.outputs.ready == 'true'
         with:
           name: hobbook-backup-${{ github.run_id }}
-          path: backend/backup
+          path: backend/backup/hobbook.hbk
           retention-days: 60
           if-no-files-found: error

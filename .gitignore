@@ -8,3 +8,14 @@ dist/
 data_dump/
 playwright-report/
 test-results/
+
+# Encrypted backups and their keys
+*.hbk
+*.pem
+
+# Personal notes, kept locally only
+output/
+
+.wrangler/
+backend/coverage/
+frontend/coverage/
